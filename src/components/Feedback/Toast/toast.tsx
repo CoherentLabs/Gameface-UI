@@ -1,6 +1,7 @@
 import { Portal } from 'solid-js/web';
 import {
     Accessor,
+    Component,
     createContext,
     createSignal,
     createUniqueId,
@@ -10,8 +11,10 @@ import {
     ParentComponent,
     Setter,
     Signal,
+    splitProps,
     useContext,
 } from 'solid-js';
+import { AttrProps, ComponentBaseProps } from '@components/types/ComponentProps';
 import GridTile from '@components/Layout/GridTile/GridTile';
 import Grid from '@components/Layout/Grid/Grid';
 import Flex from '@components/Layout/Flex/Flex';
@@ -102,7 +105,10 @@ interface ToastItem {
     element?: HTMLDivElement;
 }
 
-const useToast = (options: UseToastOptions = {}): [ParentComponent, (options: ToastOptions) => ToastHandle] => {
+/** Props of the Toaster: forwarded to the grid that holds the toasts. */
+type ToasterProps = AttrProps & Pick<ComponentBaseProps, 'class' | 'style'>;
+
+const useToast = (options: UseToastOptions = {}): [Component<ToasterProps>, (options: ToastOptions) => ToastHandle] => {
     const hideTimeout = options.hideTimeout ?? DEFAULT_HIDE_TIMEOUT;
 
     const grid: Record<Position, Signal<ToastItem[]>> = Object.fromEntries(
@@ -205,7 +211,9 @@ const useToast = (options: UseToastOptions = {}): [ParentComponent, (options: To
         Promise.all(waits).then(remove);
     }
 
-    const Toaster: ParentComponent = () => {
+    const Toaster: Component<ToasterProps> = (props) => {
+        const [local, others] = splitProps(props, ['class']);
+
         onCleanup(() => {
             for (const pos of positions) {
                 const [getItems, setItems] = grid[pos];
@@ -239,7 +247,8 @@ const useToast = (options: UseToastOptions = {}): [ParentComponent, (options: To
         return (
             <Portal mount={document.querySelector('#root')!}>
                 <Grid
-                    class={styles['toast-grid']}
+                    {...others}
+                    class={local.class ? `${styles['toast-grid']} ${local.class}` : styles['toast-grid']}
                     cols={GRID_SIZE}
                     rows={GRID_SIZE}
                 >
