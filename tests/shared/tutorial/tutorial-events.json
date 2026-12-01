@@ -7,5 +7,8 @@
     "custom-tooltip": "Add Custom Tooltip",
     "dynamic-element": "Add Dynamic Element",
     "change-step": "Change step to",
-    "change-styles": "Change styles"
+    "change-styles": "Change styles",
+    "swap-spotlight-slot": "Swap Spotlight Slot",
+    "show-overlay-slot": "Show Overlay Slot",
+    "read-spotlight-ref": "Read Spotlight Ref"
 }

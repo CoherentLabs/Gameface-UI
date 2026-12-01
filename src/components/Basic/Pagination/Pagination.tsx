@@ -1,5 +1,5 @@
 import { ComponentProps } from "@components/types/ComponentProps";
-import { Accessor, createContext, createMemo, createSignal, For, onMount, ParentComponent } from "solid-js";
+import { Accessor, createContext, createMemo, createSignal, For, mergeProps, onMount, ParentComponent } from "solid-js";
 import { createTokenComponent, TokenBase } from "@components/utils/tokenComponents";
 import PaginationItem from "./PaginationItem";
 import { Control, PaginationControl } from "./PaginationControl";
@@ -30,7 +30,7 @@ interface PaginationContext {
     previousPage: () => void,
 }
 
-interface PaginationItemToken extends Omit<TokenBase, "children"> {
+interface PaginationItemToken extends TokenBase {
     "selected-class"?: string
 }
 
@@ -86,8 +86,6 @@ const Pagination: ParentComponent<PaginationProps> = (props) => {
         return index() !== length();
     })
 
-    props.componentClasses = styles.pagination;
-
     onMount(() => {
         if (!props.ref || !element) return;
 
@@ -105,7 +103,7 @@ const Pagination: ParentComponent<PaginationProps> = (props) => {
         <PaginationContext.Provider value={{ current: index, changePage, nextPage, previousPage }}>
             <div
                 ref={element!}
-                use:baseComponent={props}
+                use:baseComponent={mergeProps(props, { componentClasses: styles.pagination })}
                 use:navigationActions={{
                     anchor: props.anchor,
                     ...props.onAction,

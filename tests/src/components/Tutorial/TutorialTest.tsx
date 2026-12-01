@@ -31,6 +31,18 @@ const TutorialTest = () => {
     const [test, setTest] = createSignal('red');
     const [dynamicElement, setDynamicElement] = createSignal(false);
     const [currentStep, setCurrentStep] = createSignal(0);
+    const [lateSpotlight, setLateSpotlight] = createSignal(false);
+    const [lateOverlay, setLateOverlay] = createSignal(false);
+    const [spotlightRefInfo, setSpotlightRefInfo] = createSignal('');
+    let spotlightFrame: HTMLDivElement | undefined;
+
+    // `<is the highlight frame>:<width>x<height>` of the element passed to Tutorial.Spotlight's ref
+    const readSpotlightRef = () => {
+        if (!spotlightFrame) return setSpotlightRefInfo('none');
+
+        const isFrame = spotlightFrame.classList.contains(selectors.spotlight);
+        setSpotlightRefInfo(`${isFrame}:${spotlightFrame.offsetWidth}x${spotlightFrame.offsetHeight}`);
+    };
 
     const scenarios = [
         { label: events.start, action: () => tutorialRef?.tour() },
@@ -40,11 +52,17 @@ const TutorialTest = () => {
         { label: events['resume-from-next'], action: () => tutorialRef?.resume(true) },
         { label: events['dynamic-element'], action: () => setDynamicElement(true) },
         { label: events['change-styles'], action: () => setTest('blue') },
+        { label: events['swap-spotlight-slot'], action: () => setLateSpotlight(true) },
+        { label: events['show-overlay-slot'], action: () => setLateOverlay(true) },
+        { label: events['read-spotlight-ref'], action: readSpotlightRef },
     ];
 
     const reset = () => {
         setTest('red');
         setDynamicElement(false);
+        setLateSpotlight(false);
+        setLateOverlay(false);
+        setSpotlightRefInfo('');
         setCurrentStep(0);
         tutorialRef?.exit();
     };
@@ -78,6 +96,7 @@ const TutorialTest = () => {
     return (
         <>
             <div class={selectors.assertionElement}>{currentStep()}</div>
+            <div class={selectors['spotlight-ref-info']}>{spotlightRefInfo()}</div>
 
             <Flex justify-content="start" align-items="center" wrap="wrap" style={{"max-width": '30vw'}}>
                 <For each={scenarios}>
@@ -96,6 +115,15 @@ const TutorialTest = () => {
                 style={reactiveStyle()}
                 onChange={(step) => setCurrentStep(step)}
                 tooltip={TestTooltip}>
+                {/* The late slots are swapped in after mount, to check the tutorial picks up slot changes. */}
+                <Show
+                    when={lateSpotlight()}
+                    fallback={<Tutorial.Spotlight ref={spotlightFrame} class={selectors.spotlight} />}>
+                    <Tutorial.Spotlight ref={spotlightFrame} class={`${selectors.spotlight} ${selectors['late-spotlight']}`} />
+                </Show>
+                <Show when={lateOverlay()}>
+                    <Tutorial.Overlay class={selectors['late-overlay']} />
+                </Show>
                 <div class={selectors["card-wrapper"]}>
                     <Tutorial.Step order={steps[0].order} title={steps[0].title} content={steps[0].content}>
                         <div class={selectors.card}>

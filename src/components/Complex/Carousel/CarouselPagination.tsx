@@ -1,5 +1,6 @@
 import Pagination, { Item } from "@components/Basic/Pagination/Pagination";
 import { ParentComponent, useContext } from "solid-js";
+import { tokenAttrs } from "@components/utils/tokenComponents";
 import { CarouselContext } from "./Carousel";
 import { Control } from "@components/Basic/Pagination/PaginationControl";
 import { ComponentProps } from "@components/types/ComponentProps";
@@ -11,7 +12,9 @@ const CarouselPagination: ParentComponent<ComponentProps> = (props) => {
         return null;
     }
 
+    // A call in a spread is re-read on access, so attr:* keys added after mount reach Pagination too.
     return <Pagination
+        {...tokenAttrs(props)}
         ref={carouselContext.setPaginationRef}
         pageSize={carouselContext.pagesCount()}
         pageIndex={carouselContext.activePage() + 1}

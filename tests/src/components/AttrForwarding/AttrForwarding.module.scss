@@ -1,0 +1,12 @@
+// The chart root fills its container, so each chart gets a sized wrapper. A module class,
+// not an inline style: in test mode the style plugin rewrites inline styles and the size is lost.
+.chart {
+    position: relative;
+    width: 17vw;
+    height: 14vh;
+}
+
+// Spider keeps 44px for labels on each side and draws nothing below ~88px, which 14vh is in a short Player view.
+.spider {
+    height: 120px;
+}

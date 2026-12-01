@@ -85,6 +85,16 @@ Called inside a toast's body, returns its toast:
 | `progress` | `() => number` | Same as the `progress` argument. |
 | `dismiss` | `() => void` | Same as the `dismiss` argument. |
 
+### `Toaster` props
+
+Forwarded to the grid that holds the toasts.
+
+| Prop Name | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `style`   | `JSX.CSSProperties` | `{}` | Inline styles to apply to the toast grid. |
+| `class`   | `string` | `""` | Additional CSS classes to style the toast grid. |
+| `attr:*`  | `string` | — | Any attribute to set on the toast grid. See [Setting attributes](/docs/concepts/setting-attributes/). |
+
 ## Guide
 
 ### Adding a close button
