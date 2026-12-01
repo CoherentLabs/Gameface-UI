@@ -24,11 +24,11 @@ const getButtonClasses = (props: ButtonProps) => {
 
 const Button: ParentComponent<ButtonProps> = (props) => {
     const mergedProps = mergeProps({ textFit: true }, props);
-    props.componentClasses = createMemo(() => getButtonClasses(mergedProps).join(' '))
+    const buttonClasses = createMemo(() => getButtonClasses(mergedProps).join(' '))
 
     return <button
         ref={props.ref as HTMLButtonElement}
-        use:baseComponent={props}
+        use:baseComponent={{ props, classes: buttonClasses }}
         use:navigationActions={{
             anchor: props.anchor,
             ...props.onAction,

@@ -72,7 +72,7 @@ const Grid: ParentComponent<GridProps> = (props) => {
     onMount(() => warnIfUnsupported(props, "gap"))
 
     return (
-        <LayoutBase {...props} componentClasses={styles.Grid} componentStyles={gridStyles()} refObject={gridObjectRef}>
+        <LayoutBase {...props} componentClasses={styles.Grid} componentStyles={gridStyles} refObject={gridObjectRef}>
             <GridContext.Provider value={{ placeTile }}>
                 {props.children}
                 <For each={gridTiles()}>

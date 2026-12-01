@@ -138,8 +138,6 @@ const TextSlider: ParentComponent<TextSliderProps> = (props) => {
         changeValue(currValues[newIndex]);
     }
 
-    props.componentClasses = () => SliderClasses();
-
     onMount(() => {
         if (!props.ref || !element) return;
 
@@ -164,7 +162,7 @@ const TextSlider: ParentComponent<TextSliderProps> = (props) => {
                 ref={element!}
                 on:focusin={() => setNavEngaged(true)}
                 on:focusout={() => setNavEngaged(false)}
-                use:baseComponent={props}
+                use:baseComponent={{ props, classes: SliderClasses }}
                 use:navigationActions={mergeNavigationActions(props, defaultActions)}>
                 <SliderTrack handleClick={handleTrackClick} ref={trackElement} parentChildren={props.children}>
                     <SliderHandle percent={percent} handleMouseDown={handleMouseDown} parentChildren={props.children} active={navEngaged} />

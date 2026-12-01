@@ -35,7 +35,7 @@ export const ListItem: ParentComponent<ListItemComponentProps> = (props) => {
     return (
         <NestedListContext.Provider value={{mountNested, nestedList}}>
             <LayoutBase 
-                componentClasses={`${styles['list-item']} ${nestedList() ? styles['list-item-nested'] : ''} ${props.item.class ?? ''}`}
+                componentClasses={() => `${styles['list-item']} ${nestedList() ? styles['list-item-nested'] : ''} ${props.item.class ?? ''}`}
                 style={props.item.style}
                 {...props.item}>
 

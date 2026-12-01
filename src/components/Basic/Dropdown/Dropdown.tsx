@@ -174,8 +174,6 @@ const Dropdown: ParentComponent<DropdownProps> = (props) => {
         }
     };
 
-    props.componentClasses = () => dropdownClasses();
-
     function handlePosition() {
         const clipParent = getScrollableParent(element);
         const clipRect = !clipParent ? { top: 0, height: window.innerHeight } : clipParent.getBoundingClientRect();
@@ -255,7 +253,7 @@ const Dropdown: ParentComponent<DropdownProps> = (props) => {
     return (
         <DropdownContext.Provider value={DropdownContextValue}>
             <div ref={element}
-                use:baseComponent={props}
+                use:baseComponent={{ props, classes: dropdownClasses }}
                 use:navigationActions={mergeNavigationActions(props, defaultActions)}
             >
                 <DropdownTrigger parentChildren={props.children} />

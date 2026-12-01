@@ -172,12 +172,10 @@ const Keybind = (props: KeyBindProps) => {
         if (context.bindings[props.action] === undefined) context.bind(props.action, props.value ?? null);
     })
 
-    props.componentClasses = style.keybind;
-
     return (
         <div
             ref={el}
-            use:baseComponent={props}
+            use:baseComponent={{ props, classes: style.keybind }}
             use:navigationActions={mergeNavigationActions(props, {'select': startListeningGamepad})}
             onmouseup={startListening}>
             {label()}

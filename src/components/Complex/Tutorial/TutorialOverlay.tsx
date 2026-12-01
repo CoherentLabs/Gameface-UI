@@ -1,4 +1,4 @@
-import { mergeProps, Show, useContext } from "solid-js";
+import { Show, useContext } from "solid-js";
 import { ComponentProps, TokenComponentProps } from "@components/types/ComponentProps";
 import { createTokenComponent, useToken } from "@components/utils/tokenComponents";
 import baseComponent from "@components/BaseComponent/BaseComponent";
@@ -19,7 +19,7 @@ const TutorialOverlay = (props: TokenComponentProps) => {
 
     return (
         <Show when={ctx.target() && (OverlayToken() ?? noOverlayToken)} keyed>
-            {(token) => <div use:baseComponent={mergeProps(token, { componentClasses: styles.overlay })}></div>}
+            {(token) => <div use:baseComponent={{ props: token, classes: styles.overlay }}></div>}
         </Show>
     );
 };

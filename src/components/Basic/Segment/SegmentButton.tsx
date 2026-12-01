@@ -44,8 +44,6 @@ export const SegmentButton: ParentComponent<{ button: SegmentButtonProps }> = (p
         return classes.join(' ');
     });
 
-    props.button.componentClasses = () => buttonClasses();
-
     const handleClick = (e?: MouseEvent) => {
         if (props.button.disabled) return;
 
@@ -66,7 +64,7 @@ export const SegmentButton: ParentComponent<{ button: SegmentButtonProps }> = (p
     return (
         <div
             ref={element}
-            use:baseComponent={props.button}
+            use:baseComponent={{ props: props.button, classes: buttonClasses }}
             onclick={handleClick}>
             <div class={styles.content}>
                 {props.button.children}

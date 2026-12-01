@@ -1,4 +1,4 @@
-import { createMemo, mergeProps, Show, useContext } from "solid-js";
+import { createMemo, Show, useContext } from "solid-js";
 import { ComponentProps, TokenComponentProps } from "@components/types/ComponentProps";
 import { createTokenComponent, useToken } from "@components/utils/tokenComponents";
 import baseComponent from "@components/BaseComponent/BaseComponent";
@@ -34,7 +34,7 @@ const TutorialSpotlight = (props: TokenComponentProps) => {
                     ref={(el) => {
                         if (typeof token.ref === 'function') token.ref(el);
                     }}
-                    use:baseComponent={mergeProps(token, { componentClasses: classes, componentStyles: ctx.highlightStyles })}>
+                    use:baseComponent={{ props: token, classes, styles: ctx.highlightStyles }}>
                 </div>
             )}
         </Show>

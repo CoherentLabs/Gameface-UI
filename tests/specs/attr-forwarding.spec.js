@@ -102,6 +102,23 @@ describe('Attribute forwarding', function () {
         }, 5);
     });
 
+    it('Components keep their own class when a store is spread onto them', async () => {
+        const json = await gf.executeScript(() => {
+            const result = {};
+            for (const el of document.querySelectorAll('[data-spread]')) {
+                result[el.getAttribute('data-spread')] = (el.getAttribute('class') || '').split(' ').filter(Boolean);
+            }
+            return JSON.stringify(result);
+        });
+        const classesByName = JSON.parse(json);
+
+        assert.deepEqual(Object.keys(classesByName).sort(), ['button', 'checkbox', 'flex', 'pagination', 'progress-bar', 'xyslider']);
+        for (const [name, classes] of Object.entries(classesByName)) {
+            assert.ok(classes.includes('user-spread'), `"${name}" should have the class from the store, has "${classes.join(' ')}"`);
+            assert.ok(classes.length >= 2, `"${name}" lost its own class, has only "${classes.join(' ')}"`);
+        }
+    });
+
     it('Should update forwarded attributes reactively', async () => {
         await gf.trigger(events.tick);
 

@@ -119,8 +119,7 @@ const XYSlider: ParentComponent<XYSliderProps> = (props) => {
         document.addEventListener("mouseup", handleMouseUp);
     };
 
-    props.componentClasses = () => styles["XYSlider"];
-    props.componentStyles = () => { return { cursor: isDragging() ? "pointer" : "auto" } };
+    const cursorStyles = () => ({ cursor: isDragging() ? "pointer" : "auto" });
 
     const changeValue = (newValue: XYSliderValue) => {
         const x = clamp(newValue.x, minX(), maxX());
@@ -182,7 +181,7 @@ const XYSlider: ParentComponent<XYSliderProps> = (props) => {
     return (
         <XYSliderContext.Provider value={{ position, hasTransition }}>
             <div ref={draggableArea}
-                use:baseComponent={props}
+                use:baseComponent={{ props, classes: styles["XYSlider"], styles: cursorStyles }}
                 use:navigationActions={mergeNavigationActions(props, defaultActions)}
                 onMouseDown={handleMouseDown}
             >
