@@ -97,6 +97,16 @@ const App = () => {
      {/* Steps go here */}
 </Tutorial>
 ```
+
+The root wrapper contains the spotlight, overlay and tooltip, so their events bubble up to it. A `click` left on `<Tutorial>` now also fires for clicks on the tooltip's buttons and on the overlay.
+
+`ref.element` is now the root wrapper too, not the highlight frame. To measure or animate the frame, put a `ref` on `Tutorial.Spotlight`:
+
+```diff lang="tsx"
+-const frame = ref.element;
++let frame!: HTMLDivElement;
++<Tutorial.Spotlight ref={frame} />
+```
 :::
 
 ## Ref API
@@ -182,6 +192,7 @@ The highlight frame around the current step's target. It also dims the rest of t
 |-----------|------|---------|-------------|
 | `style`   | `JSX.CSSProperties` | `{}` | Inline styles to apply directly to the spotlight. |
 | `class`   | `string` | `""` | Additional CSS classes to style the spotlight. |
+| `ref`     | `HTMLDivElement` | `undefined` | The highlight frame element. |
 
 #### Usage
 

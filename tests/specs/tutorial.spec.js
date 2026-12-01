@@ -180,6 +180,34 @@ describe('Tutorial', function () {
         });
     })
 
+    describe("Slots", function () {
+        it('A Spotlight slot shown after the tutorial mounts styles the highlight frame', async () => {
+            await gf.trigger(events['swap-spotlight-slot']);
+
+            await gf.retryIfFails(async () => {
+                const frameClasses = await gf.getClasses(`.${selectors.spotlight}`);
+                assert.ok(frameClasses.includes(selectors['late-spotlight']), `the highlight frame should have the late Spotlight's class, has "${frameClasses.join(' ')}"`);
+            }, 5);
+        });
+
+        it('An Overlay slot shown after the tutorial mounts styles the overlay', async () => {
+            await gf.trigger(events['show-overlay-slot']);
+
+            await gf.retryIfFails(async () => {
+                const overlayCount = await gf.executeScript((cls) => document.querySelectorAll(`.${cls}`).length, selectors['late-overlay']);
+                assert.equal(overlayCount, 1, 'the overlay should have the late Overlay\'s class');
+            }, 5);
+        });
+
+        it('A ref on Tutorial.Spotlight gives the highlight frame', async () => {
+            const frameSize = await (await gf.get(`.${selectors.spotlight}`)).getSize();
+            await gf.trigger(events['read-spotlight-ref']);
+
+            const expected = `true:${Math.round(frameSize.width)}x${Math.round(frameSize.height)}`;
+            assert.equal(await gf.text(`.${selectors['spotlight-ref-info']}`), expected, 'the ref should be the highlight frame, with its size');
+        });
+    })
+
     describe("Rectivity", function () {
         it(`should update styles & classes reactively on props change`, async () => {
             await gf.trigger(events['change-styles']);

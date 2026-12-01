@@ -31,9 +31,10 @@ const createTooltip = <T extends Record<string, any> = { message: string }>(opti
         let tooltipChildrenRef!: HTMLDivElement;
         let tooltipRef!: HTMLDivElement;
         let wrapperRef: HTMLDivElement | undefined;
-        // attr:* stays on the tooltip's root; everything else goes to the content.
+        // attr:* is forwarded to the wrapper from props (below), so late keys land there too.
+        // It is split out here only to keep it out of the content's props.
         const attrKeys = Object.keys(props).filter((key) => key.startsWith('attr:')) as (keyof typeof props)[];
-        const [others, attrs, contentProps] = splitProps(props, ['style', 'class', 'ref'], attrKeys);
+        const [others, _forwardedAttrs, contentProps] = splitProps(props, ['style', 'class', 'ref'], attrKeys);
 
         const toggleEventListeners = (on = true) => {
             const method = on ? 'addEventListener' : 'removeEventListener';
@@ -116,7 +117,7 @@ const createTooltip = <T extends Record<string, any> = { message: string }>(opti
         });
 
         return (
-            <div class={tooltipWrapperClasses()} style={others.style} ref={wrapperRef} use:forwardAttrs={attrs}>
+            <div class={tooltipWrapperClasses()} style={others.style} ref={wrapperRef} use:forwardAttrs={props}>
                 <Show when={options.action !== 'none'} fallback={props.children}>
                     <div 
                         ref={tooltipChildrenRef}

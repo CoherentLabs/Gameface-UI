@@ -16,5 +16,8 @@
   "tooltip-next": "tutorial-tooltip-next",
   "tooltip-progress": "tutorial-tooltip-progress",
   "tooltip-progress-fill": "tutorial-tooltip-progress-fill",
-  "reactive": "reactive"
+  "reactive": "reactive",
+  "late-spotlight": "tutorial-late-spotlight",
+  "late-overlay": "tutorial-late-overlay",
+  "spotlight-ref-info": "spotlight-ref-info"
 }

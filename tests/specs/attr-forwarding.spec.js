@@ -86,6 +86,14 @@ describe('Attribute forwarding', function () {
         }
     });
 
+    it('An attr:* added to a Tooltip after mount lands on its wrapper', async () => {
+        await gf.trigger(events.addLateAttr);
+
+        await gf.retryIfFails(async () => {
+            assert.equal(await gf.getAttribute('.p-late-tooltip', 'data-late'), 'late', 'the tooltip wrapper should have data-late');
+        }, 5);
+    });
+
     it('Should update forwarded attributes reactively', async () => {
         await gf.trigger(events.tick);
 

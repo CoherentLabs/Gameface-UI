@@ -245,8 +245,9 @@ function Tutorial<T extends Record<string, any> = {}>(props: TutorialProps<T>): 
                         anchor: props.anchor,
                         ...props.onAction,
                     }}>
-                    <TutorialSpotlight parentChildren={resolved()} />
-                    <TutorialOverlay parentChildren={resolved()} />
+                    {/* Wrapped, not resolved(): the slots must see slots added or removed after mount. */}
+                    <TutorialSpotlight parentChildren={<>{resolved()}</>} />
+                    <TutorialOverlay parentChildren={<>{resolved()}</>} />
                     <div class={styles['tooltip-reference']} style={tutorialStyles()}>
                         <TutorialTooltip
                             userTooltip={props.tooltip}

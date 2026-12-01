@@ -1,4 +1,6 @@
 import { createSignal, JSX, onCleanup, onMount, ParentComponent } from 'solid-js';
+import { createStore } from 'solid-js/store';
+import { AttrProps } from '@components/types/ComponentProps';
 import events from '../../../shared/attr-forwarding-events.json';
 import Modal, { ModalRef } from '@components/Feedback/Modal/Modal';
 import createTooltip from '@components/Feedback/Tooltip/tooltip';
@@ -49,9 +51,12 @@ const AttrForwardingTest = () => {
     let tutorialRef!: TutorialRef;
     const Tooltip = createTooltip({ action: 'hover' });
     const [Toaster] = useToast();
+    // Spread onto a tooltip; a key added after mount has to reach its wrapper too.
+    const [lateAttrs, setLateAttrs] = createStore<AttrProps>({});
 
     const listeners: Record<string, () => void> = {
         [events.tick]: () => setTick((t) => t + 1),
+        [events.addLateAttr]: () => setLateAttrs('attr:data-late', 'late'),
         [events.openModal]: () => modalRef.open(),
         [events.closeModal]: () => modalRef.close(),
         [events.startTutorial]: () => tutorialRef.tour(),
@@ -371,6 +376,12 @@ const AttrForwardingTest = () => {
                             <Chart.Spider.Axis class="p-spider-axis" attr:data-probe="spider-axis" attr:data-tick={tick()} />
                         </Chart.Spider>
                     </div>
+                </Cell>
+
+                <Cell>
+                    <Tooltip message="tip" class="p-late-tooltip" {...lateAttrs}>
+                        <div>late attr tooltip</div>
+                    </Tooltip>
                 </Cell>
             </div>
 
