@@ -292,7 +292,7 @@ const AttrForwardingTest = () => {
                             <Carousel.Item>3</Carousel.Item>
                             <Carousel.Item>4</Carousel.Item>
                         </Carousel.Items>
-                        <Carousel.Pagination class="p-carousel-pagination" attr:data-probe="carousel-pagination" attr:data-tick={tick()}>
+                        <Carousel.Pagination class="p-carousel-pagination" attr:data-probe="carousel-pagination" attr:data-tick={tick()} {...lateAttrs}>
                             <Carousel.Pagination.Item class="p-carousel-pagination-item" attr:data-probe="carousel-pagination-item" attr:data-tick={tick()} />
                         </Carousel.Pagination>
                         <Carousel.Prev class="p-carousel-prev" attr:data-probe="carousel-prev" attr:data-tick={tick()} />

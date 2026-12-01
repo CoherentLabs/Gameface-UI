@@ -94,6 +94,14 @@ describe('Attribute forwarding', function () {
         }, 5);
     });
 
+    it('An attr:* added to a Carousel.Pagination after mount lands on its root', async () => {
+        await gf.trigger(events.addLateAttr);
+
+        await gf.retryIfFails(async () => {
+            assert.equal(await gf.getAttribute('.p-carousel-pagination', 'data-late'), 'late', 'the pagination root should have data-late');
+        }, 5);
+    });
+
     it('Should update forwarded attributes reactively', async () => {
         await gf.trigger(events.tick);
 

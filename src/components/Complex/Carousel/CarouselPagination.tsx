@@ -1,5 +1,6 @@
 import Pagination, { Item } from "@components/Basic/Pagination/Pagination";
-import { ParentComponent, splitProps, useContext } from "solid-js";
+import { ParentComponent, useContext } from "solid-js";
+import { tokenAttrs } from "@components/utils/tokenComponents";
 import { CarouselContext } from "./Carousel";
 import { Control } from "@components/Basic/Pagination/PaginationControl";
 import { ComponentProps } from "@components/types/ComponentProps";
@@ -11,12 +12,9 @@ const CarouselPagination: ParentComponent<ComponentProps> = (props) => {
         return null;
     }
 
-    // splitProps, not {...tokenAttrs(props)}: spreading a call makes Pagination's props a proxy that ignores its `props.componentClasses = …`.
-    const attrKeys = Object.keys(props).filter((key) => key.startsWith('attr:')) as (keyof typeof props)[];
-    const [attrs] = splitProps(props, attrKeys);
-
+    // A call in a spread is re-read on access, so attr:* keys added after mount reach Pagination too.
     return <Pagination
-        {...attrs}
+        {...tokenAttrs(props)}
         ref={carouselContext.setPaginationRef}
         pageSize={carouselContext.pagesCount()}
         pageIndex={carouselContext.activePage() + 1}
