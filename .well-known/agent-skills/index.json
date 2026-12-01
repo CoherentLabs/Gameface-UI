@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "gamefaceui-docs",
+      "type": "skill-md",
+      "description": "Look up the GamefaceUI documentation (https://gameface-ui.coherent-labs.com/) and read it as Markdown. Covers Components, Docs, Recipes, Submit recipe. Use when the user asks how to use, configure or troubleshoot anything GamefaceUI documents.",
+      "url": "https://gameface-ui.coherent-labs.com/.well-known/agent-skills/gamefaceui-docs/SKILL.md",
+      "digest": "sha256:0d7e16e43c6a0e75d14988b1883698d6ad7442a2fbe65d901b8a13fe63a0a503"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+# GamefaceUI
+
+> GamefaceUI is a comprehensive collection of components designed to simplify the prototyping of game user interfaces.
+
+Each link below is a page's Markdown version (the page URL + `index.html.md`). The whole documentation,
+as sections tagged with their page URL, is in [llms-full.txt](https://gameface-ui.coherent-labs.com/llms-full.txt).
+
+## Components
+
+- [Gameface UI components](https://gameface-ui.coherent-labs.com/components/index.html.md): A comprehensive collection of hight-performance, game-ready UI components optimized for Coherent Gameface.
+- [Accordion Menu](https://gameface-ui.coherent-labs.com/components/basic/accordion/index.html.md): The `Accordion` component is a vertically stacked set of interactive headings that each reveal an associated section of content.
+- [Button](https://gameface-ui.coherent-labs.com/components/basic/button/index.html.md): The `Button` component is used to create button elements in the UI.
+- [Checkbox](https://gameface-ui.coherent-labs.com/components/basic/checkbox/index.html.md): The `Checkbox` component is used to create a checkbox element in the UI.
+- [Dropdown.Options](https://gameface-ui.coherent-labs.com/components/basic/dropdown-options/index.html.md): The `Dropdown.Options` slot serves as the container for all the options within the `Dropdown` component.
+- [Dropdown](https://gameface-ui.coherent-labs.com/components/basic/dropdown/index.html.md): The `Dropdown` component allows you to create a dropdown menu with selectable options.
+- [InlineTextBlock](https://gameface-ui.coherent-labs.com/components/basic/inline-text-block/index.html.md): The `InlineTextBlock` component is used to create a text block element that can display all its children inline.
+- [Keybinds](https://gameface-ui.coherent-labs.com/components/basic/keybinds/index.html.md): The `Keybinds` component is an easy way to set up keyboard + mouse binding logic in your UI.
+- [NumberInput](https://gameface-ui.coherent-labs.com/components/basic/number-input/index.html.md): The NumberInput component is similar to TextInput but is specifically designed for numeric input.
+- [Pagination](https://gameface-ui.coherent-labs.com/components/basic/pagination/index.html.md): The `Pagination` component provides a UI control for navigating between multiple pages.
+- [PasswordInput](https://gameface-ui.coherent-labs.com/components/basic/password-input/index.html.md)
+- [Radio.Button](https://gameface-ui.coherent-labs.com/components/basic/radio-button/index.html.md): The `Radio.Button` slot represents a single option within a `Radio`.
+- [Radio](https://gameface-ui.coherent-labs.com/components/basic/radio/index.html.md): The `Radio` component lets you render a set of mutually-exclusive options in your UI, where only one choice can be selected at a time.
+- [RoundedButton](https://gameface-ui.coherent-labs.com/components/basic/rounded-button/index.html.md): The `RoundedButton` component is used to create rounded button elements in the UI with the help of the `Button` component.
+- [Segment.Button](https://gameface-ui.coherent-labs.com/components/basic/segment-button/index.html.md): The `Segment.Button` slot represents a single option within a `Segment`.
+- [Segment](https://gameface-ui.coherent-labs.com/components/basic/segment/index.html.md): The `Segment` component lets you render a set of mutually-exclusive options in your UI, where only one choice can be selected at a time.
+- [Slider](https://gameface-ui.coherent-labs.com/components/basic/slider/index.html.md): The `Slider` component allows users to select a numeric value from a specified range by dragging a handle along a track.
+- [State](https://gameface-ui.coherent-labs.com/components/basic/state/index.html.md): The `State` component allows you to define multiple UI states, with only one being rendered at a time based on the active state.
+- [Stepper.Items](https://gameface-ui.coherent-labs.com/components/basic/stepper-items/index.html.md): The `Stepper.Items` slot acts as a container for all the `Stepper.Item` components within the `Stepper`.
+- [Stepper](https://gameface-ui.coherent-labs.com/components/basic/stepper/index.html.md): The `Stepper` component enables users to navigate through a set of options.
+- [TextBlock](https://gameface-ui.coherent-labs.com/components/basic/text-block/index.html.md): The `TextBlock` component is used to render text.
+- [TextInput](https://gameface-ui.coherent-labs.com/components/basic/text-input/index.html.md): The `TextInput` component provides a highly customizable input field for handling text data.
+- [TextSlider](https://gameface-ui.coherent-labs.com/components/basic/text-slider/index.html.md): The `TextSlider` component enables users to select a string value from a predefined set of options by dragging a handle along a track.
+- [ToggleButton](https://gameface-ui.coherent-labs.com/components/basic/toggle-button/index.html.md)
+- [TwoHandleSlider](https://gameface-ui.coherent-labs.com/components/basic/two-handle-slider/index.html.md)
+- [XYSlider](https://gameface-ui.coherent-labs.com/components/basic/xy-slider/index.html.md)
+- [Carousel](https://gameface-ui.coherent-labs.com/components/complex/carousel/index.html.md): The `Carousel` component is a flexible and feature-rich solution for displaying a series of items in a sliding format.
+- [Color picker](https://gameface-ui.coherent-labs.com/components/complex/color-picker/index.html.md): The `ColorPicker` component is a powerful UI element designed for seamless color selection.
+- [Radial Menu](https://gameface-ui.coherent-labs.com/components/complex/radial-menu/index.html.md): The `RadialMenu` component is an interactive circular menu designed for quick selection among multiple options arranged radially around a center point.
+- [Tutorial](https://gameface-ui.coherent-labs.com/components/complex/tutorial/index.html.md): The `Tutorial` component provides a declarative way to build guided walkthroughs directly inside your UI.
+- [Chart Area](https://gameface-ui.coherent-labs.com/components/feedback/chart-area/index.html.md): The `Chart.Area` component fills the region of a `Chart.Line` down to the baseline.
+- [Chart Bar](https://gameface-ui.coherent-labs.com/components/feedback/chart-bar/index.html.md): The `Chart.Bar` component compares values across categories and series.
+- [Chart Donut](https://gameface-ui.coherent-labs.com/components/feedback/chart-donut/index.html.md): A `Chart.Pie` with the middle cut out.
+- [Chart Line](https://gameface-ui.coherent-labs.com/components/feedback/chart-line/index.html.md): The `Chart.Line` component traces values across categories.
+- [Chart Pie](https://gameface-ui.coherent-labs.com/components/feedback/chart-pie/index.html.md): The `Chart.Pie` component renders a proportional breakdown of one value set as a circle of slices.
+- [Chart Spider](https://gameface-ui.coherent-labs.com/components/feedback/chart-spider/index.html.md): The `Chart.Spider` component plots several measures on separate axes radiating from a center and connects them into a shape.
+- [Chart](https://gameface-ui.coherent-labs.com/components/feedback/chart/index.html.md): `Chart` is a family of data-visualisation components.
+- [Modal](https://gameface-ui.coherent-labs.com/components/feedback/modal/index.html.md): The `Modal` component is a flexible and customizable dialog used to display content over the main UI of your application.
+- [Progress Bar](https://gameface-ui.coherent-labs.com/components/feedback/progress-bar/index.html.md): The `Progress.Bar` component is used to visually indicate the progress of a task or operation.
+- [Progress Circle](https://gameface-ui.coherent-labs.com/components/feedback/progress-circle/index.html.md): The `Progress.Circle` component is used to visually indicate the progress of a task or operation.
+- [Toast](https://gameface-ui.coherent-labs.com/components/feedback/toast/index.html.md): The `Toast` component is a notification element that displays brief messages to the user.
+- [Tooltip](https://gameface-ui.coherent-labs.com/components/feedback/tooltip/index.html.md): The `Tooltip` component is a flexible and customizable way to display contextual information when users hover, focus, or click on an element.
+- [Absolute](https://gameface-ui.coherent-labs.com/components/layout/absolute/index.html.md): The `Absolute` component is a structural element designed to wrap content and position it precisely, independent of the normal document structure.
+- [Block](https://gameface-ui.coherent-labs.com/components/layout/block/index.html.md): The `Block` component is a structural element designed to act as an element container.
+- [Bottom](https://gameface-ui.coherent-labs.com/components/layout/bottom/index.html.md): The `Bottom` component is a structural element designed to act as a wrapper of the bottom section of your page.
+- [Column](https://gameface-ui.coherent-labs.com/components/layout/column/index.html.md): The `Column` components are structural elements designed to create grid layouts when used in conjunction with the Row component.
+- [Content](https://gameface-ui.coherent-labs.com/components/layout/content/index.html.md): The `Content` component is a structural element designed to act as a wrapper of the main section of your page.
+- [Flex](https://gameface-ui.coherent-labs.com/components/layout/flex/index.html.md): The `Flex` component is a structural element designed to simplify the creation of flexible and responsive layouts.
+- [GridTile](https://gameface-ui.coherent-labs.com/components/layout/grid-tile/index.html.md): The `GridTile` component is content wrapper component made to be used only within the `Grid` component.
+- [Grid](https://gameface-ui.coherent-labs.com/components/layout/grid/index.html.md): The `Grid` component is a flexible, dynamic container that arranges content in a structured grid layout.
+- [Layout3D](https://gameface-ui.coherent-labs.com/components/layout/layout-3d/index.html.md): The `Layout3D` component is a structural element designed to act as a container for 3D transformations.
+- [Layout](https://gameface-ui.coherent-labs.com/components/layout/layout/index.html.md): The `Layout` component is a structural element designed to act as a page container in your application.
+- [List](https://gameface-ui.coherent-labs.com/components/layout/list/index.html.md): The `List` component displays structured content as a vertical stack of items.
+- [Relative](https://gameface-ui.coherent-labs.com/components/layout/relative/index.html.md): The `Relative` component is a structural element designed to offset content or act as a **bounding box** for Absolute components.
+- [Row](https://gameface-ui.coherent-labs.com/components/layout/row/index.html.md): The `Row` component is a structural wrapper designed to be used to define a row in the layout where `Column` components will be used.
+- [Scroll](https://gameface-ui.coherent-labs.com/components/layout/scroll/index.html.md): The `Scroll` component is a container that automatically detects when its inner content is too big to fit within its set size.
+- [TabLink](https://gameface-ui.coherent-labs.com/components/layout/tab-link/index.html.md): The `TabLink` component acts as a clickable trigger that changes the active tab.
+- [Tab](https://gameface-ui.coherent-labs.com/components/layout/tab/index.html.md): The `Tab` component conditionally renders its content based on the active tab state managed by the parent `Tabs` component.
+- [Tabs](https://gameface-ui.coherent-labs.com/components/layout/tabs/index.html.md): The `Tabs` component provides tab-switching functionality by using a context to manage state.
+- [Top](https://gameface-ui.coherent-labs.com/components/layout/top/index.html.md): The `Top` component is a structural element designed to act as a wrapper of the top-level elements in your page.
+- [Transform](https://gameface-ui.coherent-labs.com/components/layout/transform/index.html.md): The `Transform` component is a versatile utility component designed for applying CSS transformations such as `translate`, `rotate`, `scale`, and `skew`.
+- [BackgroundImage](https://gameface-ui.coherent-labs.com/components/media/background-image/index.html.md): `BackgroundImage` has been removed from the boilerplate.
+- [Icon](https://gameface-ui.coherent-labs.com/components/media/icon/index.html.md): `Icon` has been removed from the boilerplate.
+- [Image](https://gameface-ui.coherent-labs.com/components/media/image/index.html.md): The `Image` component renders an image asset as the background of a `div`.
+- [LiveView](https://gameface-ui.coherent-labs.com/components/media/live-view/index.html.md): The `LiveView` component enables embedding dynamic textures rendered by the engine into the UI.
+- [MaskImage](https://gameface-ui.coherent-labs.com/components/media/mask-image/index.html.md): The `MaskImage` component allows you to create a container with an image that will be used as a mask layer over the content inside the component.
+- [Trackers](https://gameface-ui.coherent-labs.com/components/performance/trackers/index.html.md)
+- [Navigation](https://gameface-ui.coherent-labs.com/components/utility/navigation/index.html.md): The `Navigation` component is a comprehensive navigation system designed for game UIs.
+
+## Docs
+
+- [Gameface UI Documentation](https://gameface-ui.coherent-labs.com/docs/index.html.md): GamefaceUI is a comprehensive collection of components designed to simplify the prototyping of game user interfaces.
+- [Importing assets and components](https://gameface-ui.coherent-labs.com/docs/concepts/assets/index.html.md): The GamefaceUI template provides dedicated folders for storing all asset files and components used in UI creation.
+- [Creating components](https://gameface-ui.coherent-labs.com/docs/concepts/creating-component/index.html.md): When building your UI with GamefaceUI, you may want to split your code into reusable custom components.
+- [Images and texture atlases](https://gameface-ui.coherent-labs.com/docs/concepts/images-and-atlases/index.html.md)
+- [Custom Vite plugins](https://gameface-ui.coherent-labs.com/docs/concepts/plugins/index.html.md): To enhance the development experience with GamefaceUI, we have included additional Vite plugins in the boilerplate template we provide.
+- [UI navigation - Routing](https://gameface-ui.coherent-labs.com/docs/concepts/routing/index.html.md): To implement navigation in your UI, you can use routing solutions provided by various JavaScript frameworks.
+- [Setting attributes to GamefaceUI components](https://gameface-ui.coherent-labs.com/docs/concepts/setting-attributes/index.html.md): Sometimes you may need to set an attribute to a GamefaceUI component that is not directly supported by the component itself.
+- [Slots](https://gameface-ui.coherent-labs.com/docs/concepts/slots/index.html.md): In GamefaceUI, you can customize parts of a component using **slots**.
+- [Using SVGs](https://gameface-ui.coherent-labs.com/docs/concepts/svg/index.html.md): Working with inline SVGs is advantageous when runtime modifications are required, such as altering the `fill` attribute of a `path` element.
+- [Template structure & usage](https://gameface-ui.coherent-labs.com/docs/concepts/template/index.html.md): This page provides an in-depth explanation of the functionality and usage of GamefaceUI.
+- [Gameface UI tests](https://gameface-ui.coherent-labs.com/docs/concepts/tests/index.html.md)
+- [Typed inline styles (CSSTOM)](https://gameface-ui.coherent-labs.com/docs/concepts/typed-styles/index.html.md)
+- [Communication between different UI parts - EventBus](https://gameface-ui.coherent-labs.com/docs/concepts/ui-communication/index.html.md): Sometimes it is crucial to synchronize updates between different parts of the UI.
+- [Working with state](https://gameface-ui.coherent-labs.com/docs/concepts/working-with-state/index.html.md): When building interactive UIs, managing state is crucial.
+- [Build and run](https://gameface-ui.coherent-labs.com/docs/getting-started/build-and-run/index.html.md): To create a production build, run `npm run build` from this folder.
+- [How to use](https://gameface-ui.coherent-labs.com/docs/getting-started/how-to-use/index.html.md)
+- [Updating components](https://gameface-ui.coherent-labs.com/docs/getting-started/updating-components/index.html.md): Every GamefaceUI component carries its own version, independent of the library’s.
+
+## Recipes
+
+- [Community Recipes](https://gameface-ui.coherent-labs.com/recipes/index.html.md): Copy, paste, and create.
+- [Dropdown with Chips](https://gameface-ui.coherent-labs.com/recipes/chip-multi-select/index.html.md): A multi-select dropdown that shows each selection as a removable chip below the trigger.
+- [Filterable Data Table](https://gameface-ui.coherent-labs.com/recipes/filterable-data-table/index.html.md): A sortable, searchable data table with a collapsible advanced-filter panel and pagination.
+- [Segmented Progress Bar](https://gameface-ui.coherent-labs.com/recipes/segmented-progress-bar/index.html.md): A pill-segmented progress bar with color states, built from a single gradient overlay.
+
+## Submit recipe
+
+- [Submit recipe](https://gameface-ui.coherent-labs.com/submit-recipe/index.html.md): Share your custom components and scripts with the Gameface UI community.
+
+## Optional
+
+- [Changelog](https://gameface-ui.coherent-labs.com/changelog/index.html.md)

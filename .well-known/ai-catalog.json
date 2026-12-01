@@ -1,0 +1,24 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "GamefaceUI",
+    "identifier": "did:web:gameface-ui.coherent-labs.com",
+    "documentationUrl": "https://gameface-ui.coherent-labs.com/"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:gameface-ui.coherent-labs.com:skill:gamefaceui-docs",
+      "displayName": "GamefaceUI documentation",
+      "type": "application/agent-skills+md",
+      "url": "https://gameface-ui.coherent-labs.com/.well-known/agent-skills/gamefaceui-docs/SKILL.md",
+      "description": "Look up the GamefaceUI documentation (https://gameface-ui.coherent-labs.com/) and read it as Markdown. Covers Components, Docs, Recipes, Submit recipe. Use when the user asks how to use, configure or troubleshoot anything GamefaceUI documents.",
+      "digest": "sha256:0d7e16e43c6a0e75d14988b1883698d6ad7442a2fbe65d901b8a13fe63a0a503",
+      "representativeQueries": [
+        "Components in GamefaceUI",
+        "Docs in GamefaceUI",
+        "Recipes in GamefaceUI",
+        "Submit recipe in GamefaceUI"
+      ]
+    }
+  ]
+}
