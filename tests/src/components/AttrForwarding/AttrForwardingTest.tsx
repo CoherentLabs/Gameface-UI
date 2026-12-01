@@ -369,7 +369,7 @@ const AttrForwardingTest = () => {
                 </Cell>
 
                 <Cell>
-                    <div class={styles.chart}>
+                    <div class={`${styles.chart} ${styles.spider}`}>
                         <Chart.Spider data={CHART_DATA}>
                             <Chart.Spider.Shape class="p-spider-shape" attr:data-probe="spider-shape" attr:data-tick={tick()} />
                             <Chart.Spider.Web class="p-spider-web" attr:data-probe="spider-web" attr:data-tick={tick()} />
