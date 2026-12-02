@@ -32,7 +32,9 @@ import Layout from '@components/Layout/Layout/Layout';
 import Column from '@components/Layout/Column/Column';
 import Chart, { ChartSeries } from '@components/Feedback/Chart/Chart';
 import Button from '@components/Basic/Button/Button';
+import RoundedButton from '@components/Basic/RoundedButton/RoundedButton';
 import Flex from '@components/Layout/Flex/Flex';
+import Navigation from '@components/Utility/Navigation/Navigation';
 import styles from './AttrForwarding.module.scss';
 
 // Every slot (and every root with its own attr:* forwarding or a portal) gets `class="p-<name>"`
@@ -62,6 +64,9 @@ const AttrForwardingTest = () => {
     const paginationSpread = spreadStore('pagination');
     const progressBarSpread = spreadStore('progress-bar');
     const flexSpread = spreadStore('flex');
+    const roundedButtonSpread = spreadStore('rounded-button');
+    // Scroll's root has no class of its own; what it must keep is its default gamepad `pan` action.
+    const [scrollSpread] = createStore<AttrProps>({ 'attr:data-spread-scroll': 'scroll' });
 
     const listeners: Record<string, () => void> = {
         [events.tick]: () => setTick((t) => t + 1),
@@ -400,6 +405,14 @@ const AttrForwardingTest = () => {
                     <Pagination {...paginationSpread} pageSize={3} pageIndex={1} />
                     <Progress.Bar {...progressBarSpread} progress={50} />
                     <Flex {...flexSpread}>spread</Flex>
+                    <RoundedButton {...roundedButtonSpread}>spread</RoundedButton>
+                    <Navigation>
+                        <Scroll {...scrollSpread} style={{ height: '6vh' }}>
+                            <Scroll.Content>
+                                <div style={{ height: '30vh' }}>spread scroll</div>
+                            </Scroll.Content>
+                        </Scroll>
+                    </Navigation>
                 </Cell>
             </div>
 

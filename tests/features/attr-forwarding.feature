@@ -13,3 +13,8 @@ Feature: Attribute forwarding
   Scenario: Components keep their own class when a store is spread onto them
     Given components whose props come from a spread store
     Then each component's root has its own class as well as the class from the store
+
+  Scenario: Scroll keeps its gamepad scrolling when a store is spread onto it
+    Given a Scroll inside a Navigation whose props come from a spread store
+    When the Scroll is focused and the right stick is pushed down
+    Then the Scroll content scrolls down
