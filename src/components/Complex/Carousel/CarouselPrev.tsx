@@ -24,11 +24,9 @@ export const CarouselPrev: ParentComponent<CarouselPrevProps> = (props) => {
         return classes.join(' ');
     })
 
-    props.componentClasses = () => nextArrowClasses();
-
     return (
         <div
-            use:baseComponent={props}
+            use:baseComponent={{ props, classes: nextArrowClasses }}
             onClick={(event) => props.click ? props.click(event) : carouselContext.prev()}
         >
             <Show when={props.children}>

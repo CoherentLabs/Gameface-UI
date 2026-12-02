@@ -268,8 +268,6 @@ const Carousel: ParentComponent<CarouselProps> = (props) => {
         paginationRef = el;
     }
 
-    props.componentClasses = () => styles['carousel'];
-
     return <CarouselContext.Provider value={{
         setActivePage,
         itemWidth,
@@ -286,7 +284,7 @@ const Carousel: ParentComponent<CarouselProps> = (props) => {
         setItemsWrapper
     }}>
         <div ref={carouselRef}
-            use:baseComponent={props}
+            use:baseComponent={{ props, classes: styles['carousel'] }}
             use:navigationActions={{
                 anchor: props.anchor,
                 ...props.onAction,

@@ -25,11 +25,9 @@ export const CarouselNext: ParentComponent<CarouselNextProps> = (props) => {
         return classes.join(' ');
     })
 
-    props.componentClasses = () => nextArrowClasses();
-
     return (
         <div
-            use:baseComponent={props}
+            use:baseComponent={{ props, classes: nextArrowClasses }}
             onClick={(event) => props.click ? props.click(event) : carouselContext.next()}
         >
             <Show when={props.children}>

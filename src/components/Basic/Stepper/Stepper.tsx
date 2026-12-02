@@ -94,8 +94,6 @@ const Stepper: ParentComponent<StepperProps> = (props) => {
         props.onChange?.(selected());
     }
 
-    props.componentClasses = () => stepperClasses();
-
     const setOption = (value: string) => {
         if (props.disabled) return;
 
@@ -151,7 +149,7 @@ const Stepper: ParentComponent<StepperProps> = (props) => {
         <StepperContext.Provider value={{ selected, registerOption, unregisterOption, changeSelected }}>
             <div
                 ref={element!}
-                use:baseComponent={props}
+                use:baseComponent={{ props, classes: stepperClasses }}
                 use:navigationActions={mergeNavigationActions(props, defaultActions)}
             >
                 <Show when={!props["controls-position"] || controlsBefore()}>

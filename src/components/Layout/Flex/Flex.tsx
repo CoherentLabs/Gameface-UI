@@ -37,8 +37,8 @@ const Flex: ParentComponent<FlexProps> = (props) => {
     return (
         <LayoutBase 
             {...props} 
-            componentClasses={classes()}
-            componentStyles={gapStyles()} 
+            componentClasses={classes}
+            componentStyles={gapStyles}
         />
     );
 }

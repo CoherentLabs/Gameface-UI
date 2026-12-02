@@ -38,12 +38,10 @@ const ProgressCircle: ParentComponent<ProgressProps> = (props) => {
         return classes.join(' ');
     });
 
-    props.componentClasses = () => styles.circle;
-
     return (
         <div
             ref={props.ref as HTMLDivElement}
-            use:baseComponent={props}
+            use:baseComponent={{ props, classes: styles.circle }}
         >
             <svg class={styles['circle-svg']} viewBox="0 0 120 120">
                 <path d={PATH_DATA} class={outlineClasses()} style={outlineToken()?.style} use:forwardAttrs={outlineToken()} />

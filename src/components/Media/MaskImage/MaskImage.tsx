@@ -8,16 +8,15 @@ import styles from '../shared/shared.module.scss';
 const MaskImage: ParentComponent<ImageComponentProps> = (props) => {
   const maskStyles = useImageOptions('mask', props);
 
-  props.componentClasses = () => {
+  const maskClasses = () => {
     const base = props.fill ? `${styles['mask-image']} ${styles.fill}` : styles['mask-image'];
     return `${base} ${maskStyles().cls}`;
   };
-  props.componentStyles = () => maskStyles().s;
 
   return (
     <div
       ref={props.ref as HTMLDivElement}
-      use:baseComponent={props}>
+      use:baseComponent={{ props, classes: maskClasses, styles: () => maskStyles().s }}>
         {props.children}
     </div>
   )

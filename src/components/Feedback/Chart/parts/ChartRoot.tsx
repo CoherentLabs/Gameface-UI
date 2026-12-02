@@ -38,12 +38,10 @@ const ChartRoot: ParentComponent<ChartRootProps> = (props) => {
         return list.filter(Boolean).join(' ');
     };
 
-    props.componentProps.componentClasses = () => rootClasses();
-
     return (
         <div
             ref={props.componentProps.ref as HTMLDivElement}
-            use:baseComponent={props.componentProps}
+            use:baseComponent={{ props: props.componentProps, classes: rootClasses }}
         >
             <Show when={props.legend}>
                 <ChartLegend token={props.legend!} entries={props.entries} onToggle={props.onToggle} />

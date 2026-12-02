@@ -31,12 +31,15 @@ import Grid from '@components/Layout/Grid/Grid';
 import Layout from '@components/Layout/Layout/Layout';
 import Column from '@components/Layout/Column/Column';
 import Chart, { ChartSeries } from '@components/Feedback/Chart/Chart';
+import Button from '@components/Basic/Button/Button';
+import RoundedButton from '@components/Basic/RoundedButton/RoundedButton';
+import Flex from '@components/Layout/Flex/Flex';
+import Navigation from '@components/Utility/Navigation/Navigation';
 import styles from './AttrForwarding.module.scss';
 
 // Every slot (and every root with its own attr:* forwarding or a portal) gets `class="p-<name>"`
 // and `attr:data-probe="<name>"`: the spec checks that both land on the same element, and that
-// `data-tick` follows the tick signal. Props are written out, not spread from a helper: spreading
-// a call onto a GFUI component makes its props a proxy that ignores `props.componentClasses = …`.
+// `data-tick` follows the tick signal.
 
 const cellStyle: JSX.CSSProperties = { width: '18vw', 'margin': '0.5vh' };
 const Cell: ParentComponent = (props) => <div style={cellStyle}>{props.children}</div>;
@@ -53,6 +56,17 @@ const AttrForwardingTest = () => {
     const [Toaster] = useToast();
     // Spread onto a tooltip; a key added after mount has to reach its wrapper too.
     const [lateAttrs, setLateAttrs] = createStore<AttrProps>({});
+    // Spreading a store makes the component's props a proxy; each root must still get its own class.
+    const spreadStore = (name: string) => createStore<AttrProps & { class: string }>({ 'attr:data-spread': name, class: 'user-spread' })[0];
+    const buttonSpread = spreadStore('button');
+    const checkboxSpread = spreadStore('checkbox');
+    const xySliderSpread = spreadStore('xyslider');
+    const paginationSpread = spreadStore('pagination');
+    const progressBarSpread = spreadStore('progress-bar');
+    const flexSpread = spreadStore('flex');
+    const roundedButtonSpread = spreadStore('rounded-button');
+    // Scroll's root has no class of its own; what it must keep is its default gamepad `pan` action.
+    const [scrollSpread] = createStore<AttrProps>({ 'attr:data-spread-scroll': 'scroll' });
 
     const listeners: Record<string, () => void> = {
         [events.tick]: () => setTick((t) => t + 1),
@@ -382,6 +396,23 @@ const AttrForwardingTest = () => {
                     <Tooltip message="tip" class="p-late-tooltip" {...lateAttrs}>
                         <div>late attr tooltip</div>
                     </Tooltip>
+                </Cell>
+
+                <Cell>
+                    <Button {...buttonSpread}>spread</Button>
+                    <Checkbox {...checkboxSpread} />
+                    <XYSlider {...xySliderSpread} />
+                    <Pagination {...paginationSpread} pageSize={3} pageIndex={1} />
+                    <Progress.Bar {...progressBarSpread} progress={50} />
+                    <Flex {...flexSpread}>spread</Flex>
+                    <RoundedButton {...roundedButtonSpread}>spread</RoundedButton>
+                    <Navigation>
+                        <Scroll {...scrollSpread} style={{ height: '6vh' }}>
+                            <Scroll.Content>
+                                <div style={{ height: '30vh' }}>spread scroll</div>
+                            </Scroll.Content>
+                        </Scroll>
+                    </Navigation>
                 </Cell>
             </div>
 

@@ -10,13 +10,13 @@ const Image: ParentComponent<ImageComponentProps> = (props) => {
 
     // With options this is a background image, so it takes that base instead of
     // Image's own - no dimensions and no contain/center, exactly as BackgroundImage behaved
-    props.componentClasses = () => [
+    const imageClasses = () => [
         bgOptions ? styles['background-image'] : styles.image,
         props.fill && styles.fill,
         bgOptions?.().cls,
     ].filter(Boolean).join(' ');
 
-    props.componentStyles = () => {
+    const imageStyles = () => {
         if (bgOptions) return bgOptions().s;
 
         const src = String(props.src);
@@ -30,7 +30,7 @@ const Image: ParentComponent<ImageComponentProps> = (props) => {
     return (
         <div 
             ref={props.ref as HTMLDivElement}
-            use:baseComponent={props}>
+            use:baseComponent={{ props, classes: imageClasses, styles: imageStyles }}>
             {props.children}
         </div>
     )

@@ -166,8 +166,6 @@ const RadialMenu: ParentComponent<RadialMenuProps> = (props) => {
 
     onCleanup(() => removeEventListeners());
 
-    props.componentClasses = () => radialMenuClasses();
-
     const ContextObj = {
         clipPathValue,
         degreesPerSlice,
@@ -180,7 +178,7 @@ const RadialMenu: ParentComponent<RadialMenuProps> = (props) => {
         <RadialMenuContext.Provider value={ContextObj}>
             <div
                 ref={element!}
-                use:baseComponent={props}
+                use:baseComponent={{ props, classes: radialMenuClasses }}
                 use:navigationActions={{
                     anchor: props.anchor,
                     ...props.onAction,

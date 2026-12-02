@@ -145,8 +145,6 @@ const Accordion: ParentComponent<AccordionProps> = (props) => {
         return classes.join(' ');
     });
 
-    props.componentClasses = () => accordionClasses();
-
     onMount(() => {
         if (!props.ref || !element) return;
 
@@ -163,7 +161,7 @@ const Accordion: ParentComponent<AccordionProps> = (props) => {
         <AccordionContext.Provider value={{ expandedPanels, toggle }}>
             <div
                 ref={element!}
-                use:baseComponent={props}
+                use:baseComponent={{ props, classes: accordionClasses }}
             >
                 <For each={panelData()}>
                     {(data) => <AccordionPanel id={data.id} panel={data.panel} />}

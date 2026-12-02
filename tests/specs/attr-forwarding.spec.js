@@ -102,6 +102,54 @@ describe('Attribute forwarding', function () {
         }, 5);
     });
 
+    it('Components keep their own class when a store is spread onto them', async () => {
+        const json = await gf.executeScript(() => {
+            const result = {};
+            for (const el of document.querySelectorAll('[data-spread]')) {
+                result[el.getAttribute('data-spread')] = (el.getAttribute('class') || '').split(' ').filter(Boolean);
+            }
+            return JSON.stringify(result);
+        });
+        const classesByName = JSON.parse(json);
+        // The CSS module class each component puts on its root, built as `_<name>_<hash>_<n>`.
+        const ownClassByName = {
+            'button': 'button',
+            'checkbox': 'checkbox',
+            'flex': 'flex',
+            'pagination': 'pagination',
+            'progress-bar': 'bar',
+            'rounded-button': 'rounded-button',
+            'xyslider': 'XYSlider',
+        };
+
+        assert.deepEqual(Object.keys(classesByName).sort(), Object.keys(ownClassByName));
+        for (const [name, classes] of Object.entries(classesByName)) {
+            const ownClass = ownClassByName[name];
+            assert.ok(classes.includes('user-spread'), `"${name}" should have the class from the store, has "${classes.join(' ')}"`);
+            assert.ok(classes.some((c) => c.startsWith(`_${ownClass}_`)), `"${name}" lost its own "${ownClass}" class, has "${classes.join(' ')}"`);
+        }
+    });
+
+    it('Scroll keeps its gamepad scrolling when a store is spread onto it', async () => {
+        await gf.connectGamepad('spread-scroll');
+        const gamepad = gf.getGamepad('spread-scroll');
+        // The element that scrolls is inside Scroll's markup; whichever it is, its scrollTop moves.
+        const scrollTop = () => gf.executeScript(() => {
+            const elements = document.querySelectorAll('[data-spread-scroll] *');
+            return Math.max(0, ...Array.from(elements, (el) => el.scrollTop));
+        });
+
+        await gf.executeScript(() => document.querySelector('[data-spread-scroll]').focus());
+        await gamepad.moveRightStick(0, 1);
+        try {
+            await gf.retryIfFails(async () => {
+                assert.ok(await scrollTop() > 0, `the Scroll should scroll down with the right stick, scrollTop is ${await scrollTop()}`);
+            }, 5);
+        } finally {
+            await gamepad.resetSticks();
+        }
+    });
+
     it('Should update forwarded attributes reactively', async () => {
         await gf.trigger(events.tick);
 

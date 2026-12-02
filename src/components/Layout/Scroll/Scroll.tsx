@@ -272,7 +272,7 @@ const Scroll: ParentComponent<ScrollProps> = (props) => {
         },
     }
 
-    props.onAction = mergeProps(defaultActions, props.onAction) 
+    const onAction = mergeProps(defaultActions, props.onAction);
 
     onMount(() => {
         contentWrapperRef!.addEventListener('scroll', updateHandlePosition);
@@ -291,7 +291,7 @@ const Scroll: ParentComponent<ScrollProps> = (props) => {
 
     return (
         <ScrollContext.Provider value={{ scrollToMouseHandler, updateMeasurements, onHandleMouseDown, handleHeight, handleTop, overflow }}>
-            <LayoutBase focusin={handleFocusIn} {...props} refObject={scrollObjectRef} >
+            <LayoutBase focusin={handleFocusIn} {...props} onAction={onAction} refObject={scrollObjectRef} >
                 <div ref={containerRef!} class={styles.scroll}>
                     <ScrollContent ref={contentWrapperRef!} parentChildren={props.children} />
                     <ScrollBar parentChildren={props.children} />

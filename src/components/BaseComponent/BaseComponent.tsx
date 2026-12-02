@@ -1,4 +1,4 @@
-import { createEffect, onCleanup, Accessor } from "solid-js";
+import { createEffect, onCleanup, Accessor, JSX } from "solid-js";
 import { AttrProps, ComponentProps, NavigationActionsConfig } from "@components/types/ComponentProps";
 import { useNavigation } from "@components/Utility/Navigation/Navigation";
 import eventBus from "@components/Utility/EventBus";
@@ -15,10 +15,21 @@ const baseEventsSet = new Set([
     "timeout", "touchend", "touchmove", "touchstart", "transitionend", "volumechange", "wheel",
 ]);
 
-function handleClasses(el: Element, props: ComponentProps) {
+export type ComponentClasses = string | Accessor<string | undefined>;
+export type ComponentStyles = JSX.CSSProperties | Accessor<JSX.CSSProperties | undefined>;
+
+export interface BaseComponentOptions {
+    /** The user's props: class, style, attr:* and events are read from here. */
+    props: ComponentProps;
+    /** The component's own classes, put before the user's `class`. */
+    classes?: ComponentClasses;
+    /** The component's own styles, overridden by the user's `style`. */
+    styles?: ComponentStyles;
+}
+
+function handleClasses(el: Element, props: ComponentProps, classes?: ComponentClasses) {
     createEffect(() => {
-        const rawBase = props.componentClasses;
-        const base = typeof rawBase === "function" ? rawBase() : rawBase;
+        const base = typeof classes === "function" ? classes() : classes;
         const ext = props.class;
         const finalClass = base ? (ext ? base + " " + ext : base) : (ext || "");
 
@@ -54,15 +65,14 @@ function reconcileStyles(el: HTMLElement, next: any, prev: any) {
     }
 }
 
-function handleStyles(el: HTMLElement, props: ComponentProps) {
+function handleStyles(el: HTMLElement, props: ComponentProps, componentStyles?: ComponentStyles) {
     let prevStyles: StyleObject = {};
 
     createEffect(() => {
         const styles = el.style;
-        const compRaw = props.componentStyles;
         const extStyles = props.style;
 
-        const compStyles = typeof compRaw === "function" ? compRaw() : compRaw;
+        const compStyles = typeof componentStyles === "function" ? componentStyles() : componentStyles;
 
         if (!compStyles && !extStyles) {
             if (Object.keys(prevStyles).length > 0) {
@@ -219,11 +229,11 @@ export function forwardAttrs(el: Element, accessor: Accessor<AttrProps | null | 
     handleAttrs(el, accessor);
 }
 
-function baseComponent(el: Element, accessor: () => ComponentProps) {
-    const props = accessor();
+function baseComponent(el: Element, accessor: () => BaseComponentOptions) {
+    const { props, classes, styles } = accessor();
 
-    handleClasses(el, props);
-    handleStyles(el as HTMLElement, props);
+    handleClasses(el, props, classes);
+    handleStyles(el as HTMLElement, props, styles);
     handleAttrs(el, () => props);
 
     const cleanupEvents = handleEvents(el, props);

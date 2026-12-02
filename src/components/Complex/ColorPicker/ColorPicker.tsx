@@ -99,8 +99,6 @@ const ColorPicker: ParentComponent<ColorPickerProps> = (props) => {
         changingColorFromRef = false;
     }
 
-    props.componentClasses = () => colorPickerClasses();
-
     onMount(() => {
         if (!props.ref || !element) return;
 
@@ -113,7 +111,7 @@ const ColorPicker: ParentComponent<ColorPickerProps> = (props) => {
 
     return (
         <div ref={element}
-            use:baseComponent={props}
+            use:baseComponent={{ props, classes: colorPickerClasses }}
             use:navigationActions={{
                 anchor: props.anchor,
                 ...props.onAction,
