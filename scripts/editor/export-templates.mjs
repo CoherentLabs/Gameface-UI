@@ -5,17 +5,109 @@
 //   <out>/templates/<id>/       each template's overlay - template.json plus src/ (views,
 //                               custom components, assets) - copied on top of the boilerplate
 //
-// Usage: node scripts/editor/export-templates.mjs [out]   (default out: dist-editor)
+// Run `npm run export-editor-templates -- --help` for the options.
 //
 // Only files git knows about are exported (tracked, or new and not ignored), so local
-// leftovers never reach a project.
+// leftovers never reach a project. That is also why it runs from a GFUI checkout, with git.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 import { execFileSync } from 'node:child_process';
 import { listTemplates } from '../vite/project-roots.mjs';
 
-const ROOT = path.join(import.meta.dirname, '..', '..');
-const OUT = path.resolve(ROOT, process.argv[2] ?? 'dist-editor');
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
+const DEFAULT_OUT = 'dist-editor';
+
+const HELP = `Exports the GFUI boilerplate and templates for the Coherent Editor.
+
+Usage: npm run export-editor-templates -- [options]
+
+Options:
+  -p, --path <dir>  Folder to write to. Relative paths start from the GFUI repo.
+                    Default: ${DEFAULT_OUT} (always overwritten).
+  -f, --force       Empty the folder first when it is not empty. Without it, a
+                    non-empty folder given with --path stops the export.
+  -h, --help        Show this help.
+
+Writes <dir>/boilerplate and <dir>/templates/<id>, creating <dir> when it does not exist.
+
+Example: npm run export-editor-templates -- -p "D:/editor/resources" -f`;
+
+/** Prints `message` and exits with an error code, so a build that runs the export stops too. */
+function fail(message) {
+    console.error(`export-editor-templates: ${message}`);
+    process.exit(1);
+}
+
+let options;
+try {
+    ({ values: options } = parseArgs({
+        options: {
+            path: { type: 'string', short: 'p' },
+            force: { type: 'boolean', short: 'f', default: false },
+            help: { type: 'boolean', short: 'h', default: false },
+        },
+    }));
+} catch (error) {
+    fail(`${error.message}\n\n${HELP}`);
+}
+
+if (options.help) {
+    console.log(HELP);
+    process.exit(0);
+}
+
+const OUT = path.resolve(ROOT, options.path ?? DEFAULT_OUT);
+const isDefaultOut = options.path === undefined;
+
+/** True when `inner` is `outer` or inside it. Case-insensitive on Windows. */
+function isWithin(inner, outer) {
+    const relative = path.relative(outer, inner);
+    return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));
+}
+
+function isIgnoredByGit(dir) {
+    try {
+        execFileSync('git', ['check-ignore', '-q', dir], { cwd: ROOT, stdio: 'ignore' });
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Refuses folders that emptying would do real damage to, --force or not: a drive root,
+ * the home folder, the GFUI repo or a folder holding it, and any folder inside the repo
+ * that git does not ignore (`-p src` would otherwise wipe the source).
+ */
+function checkSafe(dir) {
+    if (path.parse(dir).root === dir) fail(`refusing to write to the drive root ${dir}.`);
+    if (path.relative(os.homedir(), dir) === '') fail(`refusing to write to the home folder ${dir}.`);
+    if (isWithin(ROOT, dir)) fail(`refusing to write to ${dir}: it holds the GFUI repo.`);
+    if (isWithin(dir, ROOT) && !isIgnoredByGit(dir)) {
+        fail(`refusing to write to ${dir}: it is part of the GFUI repo. Use a folder git ignores, such as ${DEFAULT_OUT}.`);
+    }
+}
+
+/** Makes `dir` an existing, empty folder, or stops when it holds files and may not be emptied. */
+function prepareOut(dir, mayEmpty) {
+    if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+        return;
+    }
+    if (!fs.statSync(dir).isDirectory()) fail(`${dir} is a file, not a folder.`);
+
+    const entries = fs.readdirSync(dir);
+    if (entries.length === 0) return;
+
+    if (!mayEmpty) {
+        const shown = entries.slice(0, 5).join(', ') + (entries.length > 5 ? `, and ${entries.length - 5} more` : '');
+        fail(`${dir} is not empty (${shown}). Pass --force to empty it and export there, or choose another folder.`);
+    }
+    // Empty it rather than delete it, so a folder another tool created or links to stays.
+    for (const entry of entries) fs.rmSync(path.join(dir, entry), { recursive: true, force: true });
+}
 
 /** Paths, relative to the repo root, that make up the boilerplate. A folder means everything under it. */
 const BOILERPLATE = [
@@ -65,7 +157,8 @@ function boilerplateTsconfig() {
 
 const files = gitFiles();
 
-fs.rmSync(OUT, { recursive: true, force: true });
+checkSafe(OUT);
+prepareOut(OUT, options.force || isDefaultOut);
 
 const boilerplateDir = path.join(OUT, 'boilerplate');
 let boilerplateCount = 0;
@@ -96,4 +189,4 @@ for (const id of listTemplates(ROOT)) {
     console.log(`templates/${id}: ${templateFiles.length} files`);
 }
 
-console.log(`Written to ${path.relative(process.cwd(), OUT) || '.'}`);
+console.log(`Written to ${OUT}`);
