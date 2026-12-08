@@ -8,8 +8,13 @@ import starlightSidebarTopics from 'starlight-sidebar-topics';
 import path from 'node:path';
 import { fileURLToPath } from 'url';
 import { componentSidebarItems, recipesSidebarItems } from './src/config/sidebarItems';
+import { projectRoots, overlayAlias } from '../scripts/vite/project-roots.mjs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// The demos import the Starter template's assets and custom components (the wheel
+// images, the HUD), so the aliases look in templates/starter/src first, then in src/.
+const roots = projectRoots(path.resolve(__dirname, '..'), 'starter');
 
 // Packages that src/ components import but that only exist in docs/node_modules on CI
 // (root node_modules is deleted by the deploy script). Vite aliases bypass ancestor-
@@ -88,17 +93,17 @@ export default defineConfig({
     resolve: {
       preserveSymlinks: true,
       dedupe: ['solid-js', 'solid-js/web', 'solid-js/store'],
-      alias: {
-        '@components': path.resolve(__dirname, '../src/components'),
-        '@custom-components': path.resolve(__dirname, '../src/custom-components'),
-        '@recipes': path.resolve(__dirname, '../src/recipes'),
-        '@assets': path.resolve(__dirname, '../src/assets'),
-        '@docs-components': path.resolve(__dirname, './src/components'),
-        'coherent-gameface-interaction-manager': resolveDocsDep('coherent-gameface-interaction-manager'),
-        '@solid-primitives/jsx-tokenizer': resolveDocsDep('@solid-primitives/jsx-tokenizer'),
-        'd3-array': resolveDocsDep('d3-array'),
-        'd3-shape': resolveDocsDep('d3-shape'),
-      },
+      alias: [
+        { find: '@components', replacement: path.resolve(__dirname, '../src/components') },
+        overlayAlias('@custom-components', roots.customComponents),
+        { find: '@recipes', replacement: path.resolve(__dirname, '../src/recipes') },
+        overlayAlias('@assets', roots.assets),
+        { find: '@docs-components', replacement: path.resolve(__dirname, './src/components') },
+        { find: 'coherent-gameface-interaction-manager', replacement: resolveDocsDep('coherent-gameface-interaction-manager') },
+        { find: '@solid-primitives/jsx-tokenizer', replacement: resolveDocsDep('@solid-primitives/jsx-tokenizer') },
+        { find: 'd3-array', replacement: resolveDocsDep('d3-array') },
+        { find: 'd3-shape', replacement: resolveDocsDep('d3-shape') },
+      ],
     },
     css: {
       preprocessorOptions: {

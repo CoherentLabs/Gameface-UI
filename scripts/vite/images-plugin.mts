@@ -7,16 +7,16 @@ import type { Bin, IRectangle } from 'maxrects-packer';
 import sharp from 'sharp';
 
 /**
- * Lets any module use `Image.icons.gamepad.xbox.a` for `assets/icons/gamepad/xbox/a.png`,
+ * Lets any module use `Image.glyphs.xbox.a` for `assets/glyphs/xbox/a.png`,
  * as a JSX tag or as a plain value.
  *
  * `Image.icons...` never exists at runtime. After Solid has compiled the JSX,
  * the module is parsed and every property chain that starts at the imported
  * `Image` is replaced with a real import of what it points at:
  *
- *     <Image.icons.gamepad.xbox.a />          ->  `Image` with `src` written into the props Solid built
- *     const glyphs = { a: Image.icons.gamepad.xbox.a }
- *     Image.icons.gamepad.ps5[key]            ->  every image under `ps5`, as an object of components
+ *     <Image.glyphs.xbox.a />          ->  `Image` with `src` written into the props Solid built
+ *     const glyphs = { a: Image.glyphs.xbox.a }
+ *     Image.glyphs.playstation[key]            ->  every image under `ps5`, as an object of components
  *
  * Because every image a view can show is now a real import, Rollup's module
  * graph knows exactly which images each view uses - printed at the end of a build.
@@ -34,8 +34,12 @@ import sharp from 'sharp';
 // -----------------------------------------------------------------------------
 
 export interface ImagesPluginOptions {
-    /** Folder whose images are exposed on `Image`, relative to the project root or absolute. */
-    assets: string;
+    /**
+     * Folder whose images are exposed on `Image`, relative to the project root or
+     * absolute. Several folders are laid over each other in order: an image in a
+     * later one replaces the image at the same path in an earlier one.
+     */
+    assets: string | string[];
     /** File the `ImageTree` types are written to, relative to the project root or absolute. */
     types: string;
     /**
@@ -178,7 +182,7 @@ function findImageImport(program: AstNode) {
     return null;
 }
 
-/** Reads `Image.icons.gamepad.ps5[key]` from its outermost member expression, or null if it does not start at `local`. */
+/** Reads `Image.glyphs.playstation[key]` from its outermost member expression, or null if it does not start at `local`. */
 function readChain(node: AstNode, local: string): Chain | null {
     const members: AstNode[] = [];
     let current = node;
@@ -611,8 +615,17 @@ function renderReport(
 
 export default function gamefaceImages(options: ImagesPluginOptions): Plugin {
     const { assets, types, atlas, atlasDefaults } = options;
-    const assetsDir = path.resolve(assets);
+    const assetsDirs = [assets].flat().map((dir) => path.resolve(dir));
     const typesFile = path.resolve(types);
+
+    /** The assets folder holding `file`, or null when it is in none of them. */
+    const assetsDirOf = (file: string) => assetsDirs.find((dir) => {
+        const relative = path.relative(dir, file);
+        return !relative.startsWith('..') && !path.isAbsolute(relative);
+    }) ?? null;
+
+    /** `file` written relative to the assets folder holding it, for messages. */
+    const relativeToAssets = (file: string) => path.relative(assetsDirOf(file) ?? assetsDirs[0], file);
 
     const takenNames = new Set<string>();
 
@@ -630,9 +643,13 @@ export default function gamefaceImages(options: ImagesPluginOptions): Plugin {
         for (let n = index; takenNames.has(uniqueName); n++) uniqueName = `${baseName}-${n}`;
         takenNames.add(uniqueName);
 
+        // Patterns are written relative to `assets`, so with several folders an
+        // image matches when it matches relative to any of them.
+        const filters = assetsDirs.map((dir) => createFilter(toPatterns(include), toPatterns(exclude), { resolve: dir }));
+
         return {
             name: uniqueName,
-            match: createFilter(toPatterns(include), toPatterns(exclude), { resolve: assetsDir }),
+            match: (id: unknown) => filters.some((filter) => filter(id)),
             config: { ...BUILT_IN_OPTIONS, ...atlasDefaults, ...overrides },
         };
     });
@@ -646,7 +663,7 @@ export default function gamefaceImages(options: ImagesPluginOptions): Plugin {
     /** Absolute `build.outDir`, so the report can print where each sheet landed. */
     let outDir = path.resolve('dist');
 
-    /** `icons.gamepad.a` -> absolute path of `icons/gamepad/a.png`. */
+    /** `glyphs.a` -> absolute path of `glyphs/a.png`. */
     let images = new Map<string, string>();
 
     /** The short report, held until `closeBundle` so it prints after Vite's own build output. */
@@ -675,7 +692,7 @@ export default function gamefaceImages(options: ImagesPluginOptions): Plugin {
      */
     const usedWithSpread = new Map<string, Set<string>>();
 
-    const scan = () => images = scanImages(assetsDir);
+    const scan = () => images = scanImages(assetsDirs);
 
     const writeTypes = () => writeImageTypes(images, typesFile);
 
@@ -698,10 +715,9 @@ export default function gamefaceImages(options: ImagesPluginOptions): Plugin {
 
     const isImageInAssets = (moduleId: string) => {
         const file = cleanUrl(moduleId);
-        const relative = path.relative(assetsDir, file);
         const extension = path.extname(file).slice(1).toLowerCase();
 
-        return !relative.startsWith('..') && !path.isAbsolute(relative) && IMAGE_EXTENSIONS.includes(extension);
+        return assetsDirOf(file) !== null && IMAGE_EXTENSIONS.includes(extension);
     };
 
     /**
@@ -902,7 +918,7 @@ export default function gamefaceImages(options: ImagesPluginOptions): Plugin {
 
             duplicates.push({
                 fileName: output.fileName,
-                sources: sources.map((source) => toPosix(path.relative(assetsDir, source))),
+                sources: sources.map((source) => toPosix(relativeToAssets(source))),
             });
         }
 
@@ -921,7 +937,7 @@ export default function gamefaceImages(options: ImagesPluginOptions): Plugin {
                 continue;
             }
 
-            const name = path.relative(assetsDir, state.imageSources.get(fileName) ?? fileName);
+            const name = relativeToAssets(state.imageSources.get(fileName) ?? fileName);
             const list = (views: Set<string>) => [...views].map((view) => `"${capitalize(view)}"`).join(', ');
 
             warn(
@@ -950,7 +966,7 @@ export default function gamefaceImages(options: ImagesPluginOptions): Plugin {
 
         configureServer(server) {
             // The Vite root is the views folder, so the assets folder is not watched by default.
-            server.watcher.add(assetsDir);
+            server.watcher.add(assetsDirs);
 
             const onAddOrRemove = (file: string) => {
                 if (!isImageInAssets(file)) return;
@@ -1045,7 +1061,7 @@ export default function gamefaceImages(options: ImagesPluginOptions): Plugin {
                 }
 
                 if (!target) {
-                    return this.error(`${local}.${chain.names.join('.')} has no matching image or folder in ${assetsDir}.`, chain.start);
+                    return this.error(`${local}.${chain.names.join('.')} has no matching image or folder in ${assetsDirs.join(', ')}.`, chain.start);
                 }
 
                 const end = chain.ends[target.length - 1];

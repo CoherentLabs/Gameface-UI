@@ -32,7 +32,7 @@ Every image under `src/assets` is exposed as a property of `Image`, matching the
 
 ```jsx
 <Image.icons.hud.grenade />
-<Image.icons.gamepad.xbox.a />
+<Image.glyphs.xbox.a />
 ```
 
 This is the recommended form for project assets and for any image that may be packed into an atlas.
@@ -124,15 +124,15 @@ A dot path can end in a computed key:
 ```jsx
 const key = () => currentGamepad();
 
-<Dynamic component={Image.icons.gamepad.ps5[key()]} />
+<Dynamic component={Image.glyphs.playstation[key()]} />
 ```
 
 This pulls in the whole folder, because the build cannot know which key will run. If the project uses [atlases](/docs/concepts/images-and-atlases/), that can bloat the sheet. Keep these folders small or use an explicit map.
 
 ```jsx
 const glyphs = {
-    a: Image.icons.gamepad.xbox.a,
-    b: Image.icons.gamepad.xbox.b,
+    a: Image.glyphs.xbox.a,
+    b: Image.glyphs.xbox.b,
 };
 
 <Dynamic component={glyphs[key()]} />

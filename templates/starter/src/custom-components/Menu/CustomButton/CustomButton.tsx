@@ -14,8 +14,8 @@ const CustomButton = (props: CustomButtonProps) => {
     const menuContext = useContext(MenuContext)
 
     const IconComponent = props.variation === 'select' 
-        ? <Image.icons.gamepad.xbox.a class={styles['button-icon']} />
-        : <Image.icons.gamepad.xbox.b class={styles['button-icon']} />
+        ? <Image.glyphs.xbox.a class={styles['button-icon']} />
+        : <Image.glyphs.xbox.b class={styles['button-icon']} />
 
     const KeyComponent = <div class={styles['button-key']}>{props.variation === 'select' ? 'Enter' : 'ESC'}</div>
 

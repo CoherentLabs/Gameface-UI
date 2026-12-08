@@ -7,12 +7,14 @@
 export declare const IMAGE_EXTENSIONS: string[];
 
 /**
- * Every image under `assetsDir`, keyed the way it is written after `Image.`:
- * `icons.gamepad.a` -> absolute path of `icons/gamepad/a.png`.
+ * Every image under `assetsDirs`, keyed the way it is written after `Image.`:
+ * `glyphs.xbox.a` -> absolute path of `glyphs/xbox/a.png`. Several folders are
+ * laid over each other in order: an image in a later one replaces the image with
+ * the same key in an earlier one.
  *
  * @throws If a file name yields no usable key.
  */
-export declare function scanImages(assetsDir: string): Map<string, string>;
+export declare function scanImages(assetsDirs: string | string[]): Map<string, string>;
 
 /**
  * Writes the `ImageTree` interface for `images` to `typesFile`, only when it changed.

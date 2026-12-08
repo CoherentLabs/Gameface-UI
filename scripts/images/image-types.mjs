@@ -36,27 +36,37 @@ function normalizeImageKey(name, file) {
 }
 
 /**
- * Every image under `assetsDir`, keyed the way it is written after `Image.`.
+ * Every image under `assetsDirs`, keyed the way it is written after `Image.`.
  *
- * @param {string} assetsDir Folder whose images are exposed on `Image`.
- * @returns {Map<string, string>} `icons.gamepad.a` -> absolute path of `icons/gamepad/a.png`.
+ * Several folders are laid over each other in order, the way the editor copies a
+ * template's assets over the boilerplate's: an image in a later folder replaces
+ * the image with the same key in an earlier one.
+ *
+ * @param {string | string[]} assetsDirs Folder, or folders, whose images are exposed on `Image`.
+ * @returns {Map<string, string>} `glyphs.xbox.a` -> absolute path of `glyphs/xbox/a.png`.
  */
-export function scanImages(assetsDir) {
-    const root = path.resolve(assetsDir);
+export function scanImages(assetsDirs) {
     const images = new Map();
 
-    const pattern = `**/*.{${IMAGE_EXTENSIONS.join(',')}}`;
-    for (const file of globSync(pattern, { cwd: root, posix: true })) {
-        const key = file
-            .replace(/\.[^/.]+$/, '')
-            .split('/')
-            .map((part) => normalizeImageKey(part, file))
-            .join('.');
+    for (const assetsDir of [assetsDirs].flat()) {
+        const root = path.resolve(assetsDir);
+        if (!fs.existsSync(root)) continue;
 
-        if (images.has(key)) {
-            throw new Error(`Duplicate image key "${key}" for file "${file}".`);
+        const own = new Set();
+        const pattern = `**/*.{${IMAGE_EXTENSIONS.join(',')}}`;
+        for (const file of globSync(pattern, { cwd: root, posix: true })) {
+            const key = file
+                .replace(/\.[^/.]+$/, '')
+                .split('/')
+                .map((part) => normalizeImageKey(part, file))
+                .join('.');
+
+            if (own.has(key)) {
+                throw new Error(`Duplicate image key "${key}" for file "${file}".`);
+            }
+            own.add(key);
+            images.set(key, path.join(root, file));
         }
-        images.set(key, path.join(root, file));
     }
 
     return images;

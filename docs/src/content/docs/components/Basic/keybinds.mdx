@@ -226,10 +226,10 @@ const App = () => {
     
     const GLYPHS: GlyphOverrides = {
         
-        '0': Image.icons.gamepad.ps5.cross,
-        '1': Image.icons.gamepad.ps5.circle,
+        '0': Image.glyphs.playstation.cross,
+        '1': Image.glyphs.playstation.circle,
 
-        '2': <Image.icons.gamepad.ps5.square style={{width: '5vmax', height: '5vmax'}} />,
+        '2': <Image.glyphs.playstation.square style={{width: '5vmax', height: '5vmax'}} />,
 
         '3': <img src={customGlyphIcon} />,
     }
@@ -270,10 +270,10 @@ For example, to keep the default xbox glyphs but change their size, you can do t
 
 ```tsx
 const GLYPHS: GlyphOverrides = {
-    '0': <Image.icons.gamepad.xbox.a class="gamepad-glyph" />,
-    '1': <Image.icons.gamepad.xbox.b class="gamepad-glyph" />,
-    '2': <Image.icons.gamepad.xbox.x class="gamepad-glyph" />,
-    '3': <Image.icons.gamepad.xbox.y class="gamepad-glyph" />,
+    '0': <Image.glyphs.xbox.a class="gamepad-glyph" />,
+    '1': <Image.glyphs.xbox.b class="gamepad-glyph" />,
+    '2': <Image.glyphs.xbox.x class="gamepad-glyph" />,
+    '3': <Image.glyphs.xbox.y class="gamepad-glyph" />,
 }
 ```
 

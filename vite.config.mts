@@ -9,22 +9,49 @@ import gamefaceViews from './scripts/vite/views-plugin.mts';
 import gamefaceImages from './scripts/vite/images-plugin.mts';
 import styleTomPlugin from './scripts/babel/style-tom-plugin.mts';
 import { styleTomReport } from './scripts/babel/style-tom-report.mts';
+import { projectRoots, overlayAlias, listTemplates, readTemplate } from './scripts/vite/project-roots.mjs';
 
 export default defineConfig(({ mode }) => {
   const root = mode === 'test' ? 'tests/src/views' : 'src/views';
+  // `src/`, plus the active template laid over it (picked on the views page, see docs/concepts/template.mdx).
+  const roots = projectRoots(__dirname);
+
+  // The views' pages are generated in memory, so Vite finds no HTML to scan for
+  // dependencies and would discover them on a page's first load, re-bundle and
+  // reload it halfway. Scanning every view up front - every template's too, so
+  // switching templates finds nothing new - bundles them all before the first page.
+  const viewDirs = mode === 'test'
+    ? [resolve(__dirname, root)]
+    : [roots.views[0], ...listTemplates(__dirname).map((id) => resolve(__dirname, 'templates', id, 'src/views'))];
+  const scanEntries = viewDirs.map((dir) => `${path.relative(resolve(__dirname, root), dir).split(path.sep).join('/') || '.'}/**/*.{tsx,jsx}`);
 
   return {
     root: root,
     plugins: [
-      gamefaceViews({ root: resolve(__dirname, root) }),
+      gamefaceViews({
+        root: resolve(__dirname, root),
+        overlays: mode === 'test' ? [] : roots.views.slice(1),
+        templates: mode === 'test' || !roots.template ? undefined : {
+          current: roots.template,
+          templates: listTemplates(__dirname).map((id) => ({
+            ...readTemplate(__dirname, id),
+            views: resolve(__dirname, 'templates', id, 'src/views'),
+          })),
+          // The views plugin restarts the server after this, and the config reads TEMPLATE again.
+          select: (id) => { process.env.TEMPLATE = id; },
+        },
+      }),
       eslint({
-        include: ['src/**/*.ts', 'src/**/*.tsx'],
+        include: roots.src.flatMap((dir) => {
+          const relative = path.relative(__dirname, dir).split(path.sep).join('/');
+          return [`${relative}/**/*.ts`, `${relative}/**/*.tsx`];
+        }),
         emitWarning: true,
         emitError: false,
       }),
       solidStyleToCssPlugin(),
       gamefaceImages({
-        assets: resolve(__dirname, 'src/assets'),
+        assets: roots.assets,
         types: resolve(__dirname, 'src/components/Media/Image/ImageTypes.ts'),
       }),
       styleTomReport(),
@@ -45,6 +72,9 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 3000,
     },
+    optimizeDeps: {
+      entries: scanEntries,
+    },
     base: './',
     build: {
       assetsInlineLimit: 0,
@@ -62,12 +92,12 @@ export default defineConfig(({ mode }) => {
       },
     },
     resolve: {
-      alias: {
-        '@components': path.resolve(__dirname, "./src/components"),
-        '@custom-components': path.resolve(__dirname, "./src/custom-components"),
-        '@recipes': path.resolve(__dirname, "./src/recipes"),
-        '@assets': path.resolve(__dirname, "./src/assets"),
-      }
+      alias: [
+        { find: '@components', replacement: path.resolve(__dirname, "./src/components") },
+        overlayAlias('@custom-components', roots.customComponents),
+        { find: '@recipes', replacement: path.resolve(__dirname, "./src/recipes") },
+        overlayAlias('@assets', roots.assets),
+      ]
     },
     css: {
       preprocessorOptions: {

@@ -1,3 +1,5 @@
+@use '@assets/scss/modes';
+
 /**
  * Applied to every view before its own styles. Add a `global.scss` next to a
  * view's component to override or extend these rules for that view only.
