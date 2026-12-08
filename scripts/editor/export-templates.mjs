@@ -24,8 +24,9 @@ const HELP = `Exports the GFUI boilerplate and templates for the Coherent Editor
 Usage: npm run export-editor-templates -- [options]
 
 Options:
-  -p, --path <dir>  Folder to write to. Relative paths start from the GFUI repo.
-                    Default: ${DEFAULT_OUT} (always overwritten).
+  -p, --path <dir>  Folder to write to: outside the GFUI repo, or under ${DEFAULT_OUT}.
+                    Relative paths start from the repo. Default: ${DEFAULT_OUT}
+                    (always overwritten).
   -f, --force       Empty the folder first when it is not empty. Without it, a
                     non-empty folder given with --path stops the export.
   -h, --help        Show this help.
@@ -67,26 +68,18 @@ function isWithin(inner, outer) {
     return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));
 }
 
-function isIgnoredByGit(dir) {
-    try {
-        execFileSync('git', ['check-ignore', '-q', dir], { cwd: ROOT, stdio: 'ignore' });
-        return true;
-    } catch {
-        return false;
-    }
-}
-
 /**
  * Refuses folders that emptying would do real damage to, --force or not: a drive root,
  * the home folder, the GFUI repo or a folder holding it, and any folder inside the repo
- * that git does not ignore (`-p src` would otherwise wipe the source).
+ * other than `dist-editor` and the folders under it. Ignored folders are refused too:
+ * `-p node_modules -f` would otherwise wipe the installed packages.
  */
 function checkSafe(dir) {
     if (path.parse(dir).root === dir) fail(`refusing to write to the drive root ${dir}.`);
     if (path.relative(os.homedir(), dir) === '') fail(`refusing to write to the home folder ${dir}.`);
     if (isWithin(ROOT, dir)) fail(`refusing to write to ${dir}: it holds the GFUI repo.`);
-    if (isWithin(dir, ROOT) && !isIgnoredByGit(dir)) {
-        fail(`refusing to write to ${dir}: it is part of the GFUI repo. Use a folder git ignores, such as ${DEFAULT_OUT}.`);
+    if (isWithin(dir, ROOT) && !isWithin(dir, path.join(ROOT, DEFAULT_OUT))) {
+        fail(`refusing to write to ${dir}: it is inside the GFUI repo. Use ${DEFAULT_OUT}, a folder under it, or a folder outside the repo.`);
     }
 }
 

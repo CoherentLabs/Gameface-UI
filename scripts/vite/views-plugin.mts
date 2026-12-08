@@ -112,7 +112,11 @@ function discoverAllViews(roots: string[]): View[] {
     return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** The root `global.scss` of the topmost root that has one. */
+/**
+ * The root `global.scss` of the topmost root that has one. A template's replaces
+ * the boilerplate's, as it does when the editor copies the template over the
+ * boilerplate, so it has to load `_modes.scss` itself.
+ */
 function findRootGlobalStyle(roots: string[]) {
     for (const root of [...roots].reverse()) {
         const file = findGlobalStyle(root);

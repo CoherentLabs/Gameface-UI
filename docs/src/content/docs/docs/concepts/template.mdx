@@ -162,6 +162,10 @@ A template is a set of Views - with their own custom components and assets - lai
 
 One template is active at a time, `starter` by default. Its Views are served and built together with the Views in `/src/views`, as if its files had been copied into `src/`. A template file replaces a file at the same path in `src/`.
 
+:::caution
+This includes `/src/views/global.scss`. A template that brings its own `views/global.scss` replaces the shared one, so start it with `@use '@assets/scss/modes';` to keep the token variables, and copy any other shared rules it still needs.
+:::
+
 To try another template, open `http://localhost:3000` while the development server runs: the page lists the Views of every template, and opening one from another template switches the server to it. To build another template, set the `TEMPLATE` environment variable:
 
 ```bash

@@ -14,7 +14,8 @@ import { projectRoots, overlayAlias, listTemplates, readTemplate } from './scrip
 export default defineConfig(({ mode }) => {
   const root = mode === 'test' ? 'tests/src/views' : 'src/views';
   // `src/`, plus the active template laid over it (picked on the views page, see docs/concepts/template.mdx).
-  const roots = projectRoots(__dirname);
+  // The test build always takes Starter: the test fixtures import its assets.
+  const roots = projectRoots(__dirname, mode === 'test' ? 'starter' : undefined);
 
   // The views' pages are generated in memory, so Vite finds no HTML to scan for
   // dependencies and would discover them on a page's first load, re-bundle and
