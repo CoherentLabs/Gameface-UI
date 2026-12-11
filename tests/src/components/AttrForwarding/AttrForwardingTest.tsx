@@ -35,6 +35,9 @@ import Button from '@components/Basic/Button/Button';
 import RoundedButton from '@components/Basic/RoundedButton/RoundedButton';
 import Flex from '@components/Layout/Flex/Flex';
 import Navigation from '@components/Utility/Navigation/Navigation';
+import MaskImage from '@components/Media/MaskImage/MaskImage';
+import LayoutBase from '@components/Layout/LayoutBase';
+import grenadeImage from '@assets/icons/hud/grenade.png';
 import styles from './AttrForwarding.module.scss';
 
 // Every slot (and every root with its own attr:* forwarding or a portal) gets `class="p-<name>"`
@@ -65,8 +68,11 @@ const AttrForwardingTest = () => {
     const progressBarSpread = spreadStore('progress-bar');
     const flexSpread = spreadStore('flex');
     const roundedButtonSpread = spreadStore('rounded-button');
+    const maskImageSpread = spreadStore('mask-image');
     // Scroll's root has no class of its own; what it must keep is its default gamepad `pan` action.
     const [scrollSpread] = createStore<AttrProps>({ 'attr:data-spread-scroll': 'scroll' });
+    // A layout component's own class written as a plain expression, not a function, has to follow the signal.
+    const [expressionClassOn, setExpressionClassOn] = createSignal(false);
 
     const listeners: Record<string, () => void> = {
         [events.tick]: () => setTick((t) => t + 1),
@@ -75,6 +81,7 @@ const AttrForwardingTest = () => {
         [events.closeModal]: () => modalRef.close(),
         [events.startTutorial]: () => tutorialRef.tour(),
         [events.exitTutorial]: () => tutorialRef.exit(),
+        [events.toggleExpressionClass]: () => setExpressionClassOn((on) => !on),
     };
 
     onMount(() => Object.entries(listeners).forEach(([name, fn]) => document.addEventListener(name, fn)));
@@ -404,8 +411,9 @@ const AttrForwardingTest = () => {
                     <XYSlider {...xySliderSpread} />
                     <Pagination {...paginationSpread} pageSize={3} pageIndex={1} />
                     <Progress.Bar {...progressBarSpread} progress={50} />
-                    <Flex {...flexSpread}>spread</Flex>
+                    <Flex {...flexSpread} gap="1vh">spread</Flex>
                     <RoundedButton {...roundedButtonSpread}>spread</RoundedButton>
+                    <MaskImage {...maskImageSpread} src={grenadeImage} />
                     <Navigation>
                         <Scroll {...scrollSpread} style={{ height: '6vh' }}>
                             <Scroll.Content>
@@ -413,6 +421,12 @@ const AttrForwardingTest = () => {
                             </Scroll.Content>
                         </Scroll>
                     </Navigation>
+                </Cell>
+
+                <Cell>
+                    <LayoutBase componentClasses={expressionClassOn() ? 'expression-on' : 'expression-off'} attr:data-expression-class="layout">
+                        expression class
+                    </LayoutBase>
                 </Cell>
             </div>
 

@@ -116,6 +116,7 @@ describe('Attribute forwarding', function () {
             'button': 'button',
             'checkbox': 'checkbox',
             'flex': 'flex',
+            'mask-image': 'mask-image',
             'pagination': 'pagination',
             'progress-bar': 'bar',
             'rounded-button': 'rounded-button',
@@ -148,6 +149,55 @@ describe('Attribute forwarding', function () {
         } finally {
             await gamepad.resetSticks();
         }
+    });
+
+    it('Components keep their own styles when a store is spread onto them', async () => {
+        // The inline style each component sets on its root by itself.
+        const ownStyleByName = {
+            'xyslider': 'cursor',
+            'flex': 'gap',
+            'mask-image': 'mask-image',
+        };
+        const json = await gf.executeScript(() => {
+            const result = {};
+            for (const el of document.querySelectorAll('[data-spread]')) {
+                result[el.getAttribute('data-spread')] = {
+                    cursor: el.style.getPropertyValue('cursor'),
+                    gap: el.style.getPropertyValue('gap'),
+                    'mask-image': el.style.getPropertyValue('mask-image'),
+                };
+            }
+            return JSON.stringify(result);
+        });
+        const stylesByName = JSON.parse(json);
+
+        for (const [name, property] of Object.entries(ownStyleByName)) {
+            assert.ok(stylesByName[name], `"${name}" is missing from the page`);
+            assert.notEqual(stylesByName[name][property], '', `"${name}" lost its own inline "${property}"`);
+        }
+    });
+
+    it("A layout component's own class follows a plain expression", async () => {
+        const classes = () => gf.executeScript(() => document.querySelector('[data-expression-class]').getAttribute('class') || '');
+
+        const initial = await classes();
+        assert.ok(initial.split(' ').includes('expression-off'), `the root should start with "expression-off", has "${initial}"`);
+        await gf.trigger(events.toggleExpressionClass);
+        try {
+            await gf.retryIfFails(async () => {
+                const current = (await classes()).split(' ');
+                assert.ok(current.includes('expression-on') && !current.includes('expression-off'), `the root should switch to "expression-on", has "${current.join(' ')}"`);
+            }, 5);
+        } finally {
+            await gf.trigger(events.toggleExpressionClass);
+        }
+    });
+
+    it("A List.Item's class is applied once", async () => {
+        const classes = await gf.executeScript(() => document.querySelector('[data-probe="list-item"]').getAttribute('class') || '');
+        const count = classes.split(' ').filter((c) => c === 'p-list-item').length;
+
+        assert.equal(count, 1, `"p-list-item" should be on the List.Item once, has "${classes}"`);
     });
 
     it('Should update forwarded attributes reactively', async () => {

@@ -4,5 +4,6 @@
   "closeModal": "attr-forwarding-close-modal",
   "startTutorial": "attr-forwarding-start-tutorial",
   "exitTutorial": "attr-forwarding-exit-tutorial",
-  "addLateAttr": "attr-forwarding-add-late-attr"
+  "addLateAttr": "attr-forwarding-add-late-attr",
+  "toggleExpressionClass": "attr-forwarding-toggle-expression-class"
 }

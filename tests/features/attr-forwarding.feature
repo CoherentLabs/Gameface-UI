@@ -18,3 +18,16 @@ Feature: Attribute forwarding
     Given a Scroll inside a Navigation whose props come from a spread store
     When the Scroll is focused and the right stick is pushed down
     Then the Scroll content scrolls down
+
+  Scenario: Components keep their own styles when a store is spread onto them
+    Given an XYSlider, a Flex with a gap and a MaskImage whose props come from a spread store
+    Then each component's root has its own inline styles as well as its class
+
+  Scenario: A layout component's own class follows a plain expression
+    Given a layout component whose componentClasses is a plain expression on a signal
+    When the signal changes
+    Then the root's class changes with it
+
+  Scenario: A List.Item's class is applied once
+    Given a List.Item with class "p-list-item"
+    Then its root has "p-list-item" exactly once
