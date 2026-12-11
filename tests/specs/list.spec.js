@@ -135,4 +135,14 @@ describe('List', function () {
             });
         }
     });
+
+    it("A List.Item's class is applied once", async () => {
+        const listItems = await gf.getAll(`.${selectors.listItem}`);
+
+        for (const item of listItems) {
+            const classes = await item.classes();
+            const count = classes.filter((c) => c === selectors.listItem).length;
+            assert.equal(count, 1, `"${selectors.listItem}" should be on the List.Item once, has "${classes.join(' ')}"`);
+        }
+    });
 });
