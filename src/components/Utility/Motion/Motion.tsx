@@ -1,7 +1,8 @@
 import { children, createEffect, createSignal, getOwner, JSX, on, onCleanup, onMount, untrack } from 'solid-js';
 import { createMotion as createCoreMotion } from 'gameface-motion';
 import type { Motion, MotionOptions } from 'gameface-motion';
-import { createEntry, dispose, elementsOf, findMotion, isElement, isShown, registerOwner, registerRoot } from './registry';
+import { setMotionElementHook } from '@components/BaseComponent/BaseComponent';
+import { createEntry, dispose, elementsOf, findMotion, isElement, isShown, registerMotionElement, registerOwner, registerRoot } from './registry';
 import { registerVisibleBinding } from './visibleBinding';
 
 export type * from 'gameface-motion';
@@ -34,6 +35,8 @@ const toElement = (ref: RootRef): HTMLElement | undefined =>
  */
 export function createMotion(options: CreateMotionOptions): Motion {
     registerVisibleBinding();
+    // GFUI components register their editor ids through this hook (BaseComponent doesn't import Motion).
+    setMotionElementHook(registerMotionElement);
 
     const owner = getOwner();
     const rootOption = options.root;
