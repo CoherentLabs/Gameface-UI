@@ -35,6 +35,7 @@ import TooltipTest from '../../components/Tooltip/TooltipTest';
 import ToasterTest from '../../components/Toaster/ToasterTest';
 import SpawnerTest from '../../components/Spawner/SpawnerTest';
 import VirtualListTest from '../../components/VirtualList/VirtualListTest';
+import MotionTest from '../../components/Motion/MotionTest';
 import KeybindsTest from '../../components/Keybinds/KeybindsTest';
 import ProgressTest from '../../components/Progress';
 import RadialMenuTest from '../../components/RadialMenu/RadialMenuTest';
@@ -70,6 +71,7 @@ const Main = () => {
         'toaster',
         'spawner',
         'virtual-list',
+        'motion',
         "progress-bar",
         "progress-circle",
         "chart-pie",
@@ -160,6 +162,7 @@ const Main = () => {
                 <Tab location='toaster'><ToasterTest /></Tab>
                 <Tab location='spawner'><SpawnerTest /></Tab>
                 <Tab location='virtual-list'><VirtualListTest /></Tab>
+                <Tab location='motion'><MotionTest /></Tab>
                 <Tab location='keybinds'><KeybindsTest /></Tab>
                 {/* ProgressTest renders its own progress-bar/progress-circle <Tab>s
                     internally - it shares one signal set across both locations, so

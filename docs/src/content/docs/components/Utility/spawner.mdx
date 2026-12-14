@@ -157,6 +157,8 @@ const KillFeedEntry = (props: { killer: string; victim: string }) => {
 
 Hooks can be registered while the template renders or later, from `onMount` or `createEffect`: either way they run on the item's first show.
 
+To play the item's show and hide animations from the screen's motion data, wrap the template's content in [`MotionItem`](/components/utility/motion/#motionitem): `<MotionItem item={useSpawnerItem()}>`.
+
 :::caution
 With `pool`, a reused element keeps its template and this API for the next item. Work a template defers (a timeout, a promise) must check that `item.key()` is still the key it started with, or be cancelled in `onHide`. Otherwise it acts on the next item, e.g. a late `item.remove()` removes it:
 

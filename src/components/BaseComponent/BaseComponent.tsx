@@ -1,4 +1,5 @@
 import { createEffect, onCleanup, Accessor, JSX } from "solid-js";
+import { registerMotionElement } from "@components/Utility/Motion/registry";
 import { AttrProps, ComponentProps, NavigationActionsConfig } from "@components/types/ComponentProps";
 import { useNavigation } from "@components/Utility/Navigation/Navigation";
 import eventBus from "@components/Utility/EventBus";
@@ -224,9 +225,21 @@ export function navigationActions(el: HTMLElement, accessor: Accessor<Navigation
     });
 }
 
+/**
+ * Lets the nearest motion find the element by its editor id (`attr:data-gf-id` / `attr:data-gf-iid`)
+ * without querying the DOM, and releases it from that motion when it unmounts. Does nothing when no
+ * motion exists or the element has no id.
+ */
+function registerWithMotion(el: Element, attrs: AttrProps | null | undefined) {
+    if (!attrs) return;
+    const a = attrs as Record<string, unknown>;
+    registerMotionElement(el as HTMLElement, a["attr:data-gf-id"] as string | undefined, a["attr:data-gf-iid"] as string | undefined);
+}
+
 /** Sets the `attr:*` props of a slot token on the element the slot renders. */
 export function forwardAttrs(el: Element, accessor: Accessor<AttrProps | null | undefined>) {
     handleAttrs(el, accessor);
+    registerWithMotion(el, accessor());
 }
 
 function baseComponent(el: Element, accessor: () => BaseComponentOptions) {
@@ -238,6 +251,7 @@ function baseComponent(el: Element, accessor: () => BaseComponentOptions) {
 
     const cleanupEvents = handleEvents(el, props);
     onCleanup(() => cleanupEvents());
+    registerWithMotion(el, props);
 }
 
 export default baseComponent;
