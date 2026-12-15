@@ -5,9 +5,10 @@ import CodePreviewGFUI from '@docs-components/CodePreviewGFUI/CodePreviewGFUI.as
 
 `Motion` utility connects [gameface-motion](https://frontend-tools.coherent-labs.com/gameface-motion/getting-started/) to Solid. `gameface-motion` plays animations stored as JSON (an animation library plus each screen's motion data) through a CSS Typed OM write layer. `Motion` adds what a Solid screen needs on top of it:
 
-- `createMotion` ties a motion instance to the component's lifetime and makes it findable by the components inside it.
-- `useMotion` returns that instance from any component below it.
+- The `Motion` component is the root element of a screen or component that has animations. It creates the motion, gives it to everything inside it, and destroys it when it unmounts.
+- `useMotion` returns that motion from any component inside it.
 - `MotionShow` component is a `<Show>` that keeps its children mounted until their exit animation has finished.
+- `MotionItem` plays the show and hide animations of [Spawner](/components/utility/spawner/) items and toasts.
 - The `gf-visible` data binding is a `data-bind-if` that plays the element's hide animation before hiding it.
 
 Elements are matched to their animations by id: `attr:data-gf-id` on GFUI components, or `data-gf-id` on native elements registered with [`motionTarget`](#native-elements).
@@ -23,7 +24,7 @@ npx gameface-cli add Motion
 
 ## Usage
 
-A screen creates its motion with the animation library and its motion data, then plays slots, triggers and timelines on its elements by id.
+A screen wraps its markup in `Motion`, with the animation library and its motion data, then plays slots, triggers and timelines on its elements by id.
 
 ### Showing and hiding a panel
 
@@ -49,7 +50,7 @@ export const panelCss = `.motion-screen {
 ```tsx
 import { createSignal } from 'solid-js';
 import Block from '@components/Layout/Block/Block';
-import { createMotion, MotionShow } from '@components/Utility/Motion/Motion';
+import { Motion, MotionShow } from '@components/Utility/Motion/Motion';
 
 // Usually src/assets/animations.json, written by the editor
 const library = {
@@ -83,17 +84,15 @@ const data = {
 };
 
 const App = () => {
-    let root!: HTMLDivElement;
-    createMotion({ root: () => root, data, library });
     const [open, setOpen] = createSignal(false);
 
     return (
-        <Block ref={root} class="motion-screen">
+        <Motion data={data} library={library} class="motion-screen">
             <button onClick={() => setOpen(!open())}>{open() ? 'Close' : 'Open'} inventory</button>
             <MotionShow when={open()}>
                 <Block attr:data-gf-id="panel" class="motion-panel">Inventory</Block>
             </MotionShow>
-        </Block>
+        </Motion>
     );
 };
 ```
@@ -138,7 +137,7 @@ export const rewardCss = `.reward {
 <CodePreviewGFUI height={260} css={rewardCss}>
 ```tsx
 import Block from '@components/Layout/Block/Block';
-import { createMotion } from '@components/Utility/Motion/Motion';
+import { Motion, type MotionRef } from '@components/Utility/Motion/Motion';
 
 const library = {
     schemaVersion: 1,
@@ -176,11 +175,10 @@ const data = {
 };
 
 const App = () => {
-    let root!: HTMLDivElement;
-    const motion = createMotion({ root: () => root, data, library });
+    let motion!: MotionRef;
 
     return (
-        <Block ref={root} class="reward">
+        <Motion data={data} library={library} ref={motion} class="reward">
             <Block class="reward-buttons">
                 <button onClick={() => motion.trigger('pop', 'badge')}>Pop</button>
                 <button onClick={() => motion.timeline('unlock').play()}>Unlock</button>
@@ -191,43 +189,52 @@ const App = () => {
                 <Block class="reward-star" />
                 <Block class="reward-star" />
             </Block>
-        </Block>
+        </Motion>
     );
 };
 ```
 </CodePreviewGFUI>
 
-## createMotion
+## Motion component
 
-Call `createMotion` once, synchronously, in the body of a screen or component. Pass the root as a getter, because Solid sets refs after the body runs.
+Use `Motion` as the root element of every screen or component that has animations, in place of its root `Block`:
 
 ```tsx
-import { createMotion } from '@components/Utility/Motion/Motion';
+import { Motion, type MotionRef } from '@components/Utility/Motion/Motion';
 import Block from '@components/Layout/Block/Block';
 import library from '@assets/animations.json';
 import motionData from './Pause.motion.json';
 
 const Pause = () => {
-    let root!: HTMLDivElement;
-    const motion = createMotion({ root: () => root, data: motionData, library });
+    let motion!: MotionRef;
 
     return (
-        <Block ref={root} attr:data-gf-id="pause">
+        <Motion data={motionData} library={library} ref={motion} attr:data-gf-id="pause">
             <Block attr:data-gf-id="badge" click={() => motion.trigger('pop', 'badge')}>New</Block>
-        </Block>
+        </Motion>
     );
 };
 ```
 
-It returns the gameface-motion instance, with the same methods ([`play`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/play/), [`show`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/show/), [`hide`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/hide/), [`trigger`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/trigger/), [`timeline`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/timeline/), [`seek`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/seek/)…). Every method that plays something returns a `Promise<boolean>`: `true` when the animation ran to its end, `false` when something interrupted it.
+`ref` gives you the gameface-motion instance (type `MotionRef`), with the same methods ([`play`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/play/), [`show`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/show/), [`hide`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/hide/), [`trigger`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/trigger/), [`timeline`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/timeline/), [`seek`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/seek/)…). Every method that plays something returns a `Promise<boolean>`: `true` when the animation ran to its end, `false` when something interrupted it. Components inside the root get the same instance with [`useMotion`](#usemotion).
 
-On top of the package, it:
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `data` | `MotionData` | | The screen's motion data: slots, states, timelines. Usually `<Name>.motion.json`. |
+| `library` | `Library` | | The animation library. Usually `src/assets/animations.json`. |
+| `resolve` | `(id, root) => HTMLElement[]` | registered elements | Looks up the elements of an id yourself. |
+| `props` | `() => Record<string, SlotEntry>` | | Values of animation props, as in gameface-motion. |
+| `ref` | `MotionRef \| (motion: MotionRef) => void` | | Gets the motion. |
+| `class`, `style`, `attr:*`, events | | | Set on the root element, as on `Block`. |
 
-- calls `destroy()` when the component unmounts;
-- finds the elements of an id without querying the DOM. GFUI components with `attr:data-gf-id` register with the nearest motion when they mount and leave it when they unmount, so a lookup is a map read. An element placed after a component that has its own motion still belongs to the screen. Content rendered through a `Portal` (a `Modal`'s, for example) is found the same way, since it belongs to the component that renders it. A component instance's root (`attr:data-gf-iid`) also registers with the motions above it, so the screen that places the instance can animate it. Pass `resolve` to look elements up yourself;
+`data`, `library`, `resolve` and `props` are the options of gameface-motion's [createMotion](https://frontend-tools.coherent-labs.com/gameface-motion/api/create-motion/), which `Motion` calls with its own element as the root. They are read once, when the root is created.
+
+On top of the package, `Motion`:
+
+- calls `destroy()` on the motion when it unmounts;
+- gives the motion to everything inside it, portal content included (a `Modal`'s, for example). A component inside that has its own `Motion` gets its own motion, and only its content does: the rest of the screen, before or after it, keeps the screen's;
+- finds the elements of an id without querying the DOM. GFUI components with `attr:data-gf-id` register with the nearest `Motion` when they mount and leave it when they unmount, so a lookup is a map read. A component instance's root (`attr:data-gf-iid`) also registers with the `Motion`s around it, so the screen that places the instance can animate it;
 - releases an element from the motion when it unmounts, so a timeline playing on it stops animating it and plays on for the rest.
-
-The options are those of gameface-motion's [createMotion](https://frontend-tools.coherent-labs.com/gameface-motion/api/create-motion/), except that `root` may also be a GFUI ref object (`{ element }`).
 
 ### Native elements
 
@@ -252,7 +259,7 @@ const ResumeButton = () => {
 };
 ```
 
-Returns the motion of the nearest `createMotion` above the component, or `undefined` when there is none.
+Returns the motion of the nearest `Motion` around the component, or `undefined` when there is none. Call it in the component body.
 
 ## MotionShow
 
@@ -267,7 +274,7 @@ import { MotionShow } from '@components/Utility/Motion/Motion';
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `when` | `boolean` | | Mounts the children while true. |
-| `motion` | `Motion` | nearest `createMotion` | The motion to play through. |
+| `motion` | `MotionRef` | nearest `Motion`'s | The motion to play through. |
 | `appear` | `boolean` | `false` | Plays the enter animation when the children mount together with `MotionShow`. Off by default, because when a screen opens only the screen's own intro plays. |
 
 - When `when` turns true, the children mount and play their `create` slot, or `show` when they have no `create` slot, then their `loop` slot.
@@ -311,7 +318,7 @@ createToast({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `item` | `MotionItemHooks` | | The item's hooks: `useSpawnerItem()` in a Spawner template, `useToastItem()` in a toast body. |
-| `motion` | `Motion` | nearest `createMotion` | The motion to play through. |
+| `motion` | `MotionRef` | nearest `Motion`'s | The motion to play through. |
 
 - When the item is shown, its children play their `show` slot. A Spawner item plays it again every time its pooled element is reused, starting from a clean element, not from where its last hide left it.
 - Before the item is removed, the children play their `hide` slot. The container waits for it, up to its `hideTimeout`.
@@ -331,7 +338,7 @@ By default the element is hidden with `display: none`, so it takes no space. To 
 <Block attr:data-gf-id="ammo" attr:data-gf-visibility="hidden" attr:data-bind-gf-visible="{{PlayerModel.hasAmmo}}" />
 ```
 
-The slots come from the motion of the screen or component that contains the element. Without one, the binding hides and shows the element at once. `createMotion` registers the binding with the engine. If you bind `gf-visible` before any motion exists, call `registerVisibleBinding()` yourself.
+The slots come from the motion of the screen or component that contains the element. Without one, the binding hides and shows the element at once. `Motion` registers the binding with the engine. If you bind `gf-visible` before any `Motion` exists, call `registerVisibleBinding()` yourself.
 
 :::caution
 Custom bindings run in JavaScript on every model update, which costs more than the native `data-bind-if`. Use `gf-visible` only on elements that have a hide animation.
@@ -339,4 +346,4 @@ Custom bindings run in JavaScript on every model update, which costs more than t
 
 ## motionOfElement
 
-`motionOfElement(el)` returns the motion of the screen or component that contains `el`: the motion the element registered with, or else the nearest motion root above it, following portal containers (`data-gf-owner`) to the document that owns them. Use it in code outside Solid, such as your own binding handlers.
+`motionOfElement(el)` returns the motion of the screen or component that contains `el`: the motion the element registered with, or else the nearest `Motion` above it, following portal containers (`data-gf-owner`) to the document that owns them. Use it in code outside Solid, such as your own binding handlers.

@@ -76,8 +76,8 @@ class VisibleBinding implements BindingHandler {
 let registered = false;
 
 /**
- * Registers the `gf-visible` binding with the engine, once. `createMotion` calls it, so a page
- * that uses Motion has it; call it yourself only if you bind `gf-visible` before any motion exists.
+ * Registers the `gf-visible` binding with the engine, once. `Motion` calls it, so a page
+ * that uses Motion has it; call it yourself only if you bind `gf-visible` before any `Motion` exists.
  */
 export function registerVisibleBinding() {
     if (registered) return;

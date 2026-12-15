@@ -93,6 +93,7 @@ describe('Motion', function () {
         const result = await runScenario('nested-after');
         assert.strictEqual(result.screenFinds, true, 'the screen should find the element');
         assert.strictEqual(result.cardFinds, false, 'the component should not find the element');
+        assert.strictEqual(result.useMotionIsScreen, true, 'useMotion after the component should get the screen motion');
         assert.deepStrictEqual(result.screenCalls, ['card:create'], 'the MotionShow should play through the screen');
         assert.deepStrictEqual(result.cardCalls, []);
     });

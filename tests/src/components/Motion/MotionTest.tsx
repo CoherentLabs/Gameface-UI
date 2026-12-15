@@ -4,8 +4,8 @@ import Block from '@components/Layout/Block/Block';
 import Spawner, { useSpawnerItem } from '@components/Utility/Spawner/Spawner';
 import type { SpawnerRef } from '@components/Utility/Spawner/Spawner';
 import useToast, { useToastItem } from '@components/Feedback/Toast/toast';
-import { createMotion, MotionItem, motionTarget, MotionShow, useMotion } from '@components/Utility/Motion/Motion';
-import type { Motion } from '@components/Utility/Motion/Motion';
+import { Motion, MotionItem, motionTarget, MotionShow, useMotion } from '@components/Utility/Motion/Motion';
+import type { MotionRef } from '@components/Utility/Motion/Motion';
 
 // Keep in sync with tests/specs/motion.spec.js
 const DURATION = 300;
@@ -38,7 +38,7 @@ const frames = (n: number) =>
     });
 
 /** Records the slot and release calls the bindings make, by element id. */
-function spy(motion: Motion) {
+function spy(motion: MotionRef) {
     const calls: string[] = [];
     const released: string[] = [];
     const slot = motion.slot;
@@ -55,12 +55,11 @@ function spy(motion: Motion) {
 }
 
 /** A screen root with its motion; hands the motion and the spy to the test through `onReady`. */
-const Screen: ParentComponent<{ onReady: (motion: Motion, log: ReturnType<typeof spy>) => void }> = (props) => {
-    let root!: HTMLDivElement;
-    const motion = createMotion({ root: () => root, data, library });
-    props.onReady(motion, spy(motion));
-    return <div ref={root} data-gf-id="screen">{props.children}</div>;
-};
+const Screen: ParentComponent<{ onReady: (motion: MotionRef, log: ReturnType<typeof spy>) => void }> = (props) => (
+    <Motion data={data} library={library} attr:data-gf-id="screen" ref={(m: MotionRef) => props.onReady(m, spy(m))}>
+        {props.children}
+    </Motion>
+);
 
 const isIn = (host: HTMLElement, id: string) => !!host.querySelector(`[data-gf-id="${id}"]`);
 const opacityOf = (el: Element | null | undefined) => (el as HTMLElement | null)?.style.opacity ?? null;
@@ -72,14 +71,14 @@ const opacityOf = (el: Element | null | undefined) => (el as HTMLElement | null)
 const scenarios: Record<string, (host: HTMLElement) => Promise<object>> = {
     /** useMotion finds the screen's motion from a child component, and nothing outside it */
     'use-motion': async (host) => {
-        let screenMotion: Motion | undefined;
-        let childMotion: Motion | undefined;
+        let screenMotion: MotionRef | undefined;
+        let childMotion: MotionRef | undefined;
         const Child = () => {
             childMotion = useMotion();
             return null;
         };
         const dispose = render(() => <Screen onReady={(m) => (screenMotion = m)}><Child /></Screen>, host);
-        let outside: Motion | undefined;
+        let outside: MotionRef | undefined;
         const disposeOutside = render(() => {
             outside = useMotion();
             return null;
@@ -131,7 +130,7 @@ const scenarios: Record<string, (host: HTMLElement) => Promise<object>> = {
 
     /** An exit stopped by something else still unmounts the child */
     'show-leave-stopped': async (host) => {
-        let motion!: Motion;
+        let motion!: MotionRef;
         const [when, setWhen] = createSignal(true);
         const dispose = render(() => (
             <Screen onReady={(m) => (motion = m)}>
@@ -230,7 +229,7 @@ const scenarios: Record<string, (host: HTMLElement) => Promise<object>> = {
 
     /** Elements are found by id from the registry: mounted ones only, portal content included */
     'resolve-registry': async (host) => {
-        let motion!: Motion;
+        let motion!: MotionRef;
         const [on, setOn] = createSignal(true);
         const dispose = render(() => (
             <Screen onReady={(m) => (motion = m)}>
@@ -248,35 +247,36 @@ const scenarios: Record<string, (host: HTMLElement) => Promise<object>> = {
 
     /** A component instance's root (data-gf-iid) is found by the screen that places it, even when the component has its own motion */
     'instance-iid': async (host) => {
-        let screen!: Motion;
-        const Card = () => {
-            let root!: HTMLDivElement;
-            createMotion({ root: () => root, data: { schemaVersion: 1 }, library });
-            return <Block ref={root} attr:data-gf-iid="inst">Instance</Block>;
-        };
+        let screen!: MotionRef;
+        const Card = () => <Motion data={{ schemaVersion: 1 }} library={library} attr:data-gf-iid="inst">Instance</Motion>;
         const dispose = render(() => <Screen onReady={(m) => (screen = m)}><Card /></Screen>, host);
         const found = await screen.trigger('ping', 'inst');
         dispose();
         return { found };
     },
 
-    /** In production builds a component and the screen placing it share an owner: what follows the component is still the screen's */
+    /** In production builds a component and the screen placing it share a Solid owner: what follows the component is still the screen's */
     'nested-after': async (host) => {
-        let screen!: Motion;
+        let screen!: MotionRef;
         let screenLog!: ReturnType<typeof spy>;
-        let card!: Motion;
+        let card!: MotionRef;
         let cardLog!: ReturnType<typeof spy>;
-        const Card = () => {
-            let root!: HTMLDivElement;
-            card = createMotion({ root: () => root, data, library });
-            cardLog = spy(card);
-            return <Block ref={root} attr:data-gf-id="card-inner">Card</Block>;
+        let afterMotion: MotionRef | undefined;
+        const Card = () => (
+            <Motion data={data} library={library} attr:data-gf-id="card-inner" ref={(m: MotionRef) => { card = m; cardLog = spy(m); }}>
+                Card
+            </Motion>
+        );
+        const After = () => {
+            afterMotion = useMotion();
+            return null;
         };
         const [on, setOn] = createSignal(false);
         const dispose = render(() => (
             <Screen onReady={(m, l) => { screen = m; screenLog = l; }}>
                 <Card />
                 <Block attr:data-gf-id="popup">After</Block>
+                <After />
                 <MotionShow when={on()}><div data-gf-id="card">Shown</div></MotionShow>
             </Screen>
         ), host);
@@ -284,14 +284,14 @@ const scenarios: Record<string, (host: HTMLElement) => Promise<object>> = {
         const cardFinds = await card.trigger('ping', 'popup');
         setOn(true);
         await frames(2);
-        const result = { screenFinds, cardFinds, screenCalls: screenLog.calls, cardCalls: cardLog.calls };
+        const result = { screenFinds, cardFinds, useMotionIsScreen: afterMotion === screen, screenCalls: screenLog.calls, cardCalls: cardLog.calls };
         dispose();
         return result;
     },
 
     /** Native elements register through the motionTarget ref */
     'motion-target': async (host) => {
-        let motion!: Motion;
+        let motion!: MotionRef;
         const dispose = render(() => (
             <Screen onReady={(m) => (motion = m)}>
                 <div ref={motionTarget} data-gf-id="popup">Native</div>

@@ -1,62 +1,59 @@
-import { children, createEffect, createSignal, getOwner, JSX, on, onCleanup, onMount, untrack } from 'solid-js';
-import { createMotion as createCoreMotion } from 'gameface-motion';
-import type { Motion, MotionOptions } from 'gameface-motion';
+import { children, createEffect, createSignal, JSX, on, onCleanup, onMount, splitProps, untrack } from 'solid-js';
+import { createMotion } from 'gameface-motion';
+import type { Motion as MotionInstance, MotionOptions } from 'gameface-motion';
 import { setMotionElementHook } from '@components/BaseComponent/BaseComponent';
-import { createEntry, dispose, elementsOf, findMotion, isElement, isShown, motionsUp, pick, registerMotionElement, registerOwner, registerRoot } from './registry';
+import LayoutBase from '@components/Layout/LayoutBase';
+import type { ComponentBaseProps } from '@components/types/ComponentProps';
+import { createEntry, currentEntry, dispose, elementsOf, isElement, isShown, MotionContext, registerMotionElement, registerRoot } from './registry';
 import { registerVisibleBinding } from './visibleBinding';
 
 export type * from 'gameface-motion';
+/** The gameface-motion instance a `Motion` gives through `ref` and `useMotion`. */
+export type MotionRef = MotionInstance;
 export { motionOfElement, motionTarget } from './registry';
 export { registerVisibleBinding } from './visibleBinding';
 export { MotionItem } from './MotionItem';
 export type { MotionItemProps, MotionItemHooks } from './MotionItem';
 
-/** A root as Solid hands it over: the element, a GFUI ref object with `element`, or nothing yet. */
-type RootRef = HTMLElement | { element?: HTMLElement } | null | undefined;
-
-export interface CreateMotionOptions extends Omit<MotionOptions, 'root'> {
-    /**
-     * The screen or component root. Pass a getter, because Solid sets refs after the component
-     * body runs. A GFUI ref object (`{ element }`) works too.
-     */
-    root: RootRef | (() => RootRef);
+export interface MotionProps extends Omit<MotionOptions, 'root'>, ComponentBaseProps {
+    /** Gets the motion, to play animations from the screen's own code: `ref={motion}`. */
+    ref?: MotionRef | ((motion: MotionRef) => void);
 }
 
-const toElement = (ref: RootRef): HTMLElement | undefined =>
-    ref && (ref as HTMLElement).nodeType === 1 ? (ref as HTMLElement) : (ref as { element?: HTMLElement } | null)?.element;
-
 /**
- * The motion runtime of one screen or component, bound to its Solid lifetime. Call it once,
- * synchronously, in the component body: it registers the instance for `useMotion`, `MotionShow`,
- * the `gf-visible` binding and element cleanup, and destroys it when the component unmounts.
+ * The root element of a screen or component that has animations. It creates the motion from
+ * `data` and `library`, gives it to everything inside it (`useMotion`, `MotionShow`, `MotionItem`,
+ * the `gf-visible` binding, and the GFUI elements that register their `attr:data-gf-id`), and
+ * destroys it when it unmounts. Components inside that have their own `Motion` get their own
+ * motion; the rest of the screen, before or after them, keeps the screen's.
  *
- * Every method plays through gameface-motion and returns a `Promise<boolean>`: `true` when the
- * animation ran to its end, `false` when it was interrupted.
+ * It renders a `div` that takes `class`, `style`, `attr:*` and events like `Block`.
+ * `data`, `library`, `resolve` and `props` are read once, when it is created.
+ *
+ * Every method of the motion plays through gameface-motion and returns a `Promise<boolean>`:
+ * `true` when the animation ran to its end, `false` when it was interrupted.
  */
-export function createMotion(options: CreateMotionOptions): Motion {
+export function Motion(props: MotionProps): JSX.Element {
     registerVisibleBinding();
     // GFUI components register their editor ids through this hook (BaseComponent doesn't import Motion).
     setMotionElementHook(registerMotionElement);
 
-    const owner = getOwner();
-    const rootOption = options.root;
-    const getRoot = () => toElement(typeof rootOption === 'function' ? rootOption() : rootOption);
+    const [options, local, others] = splitProps(props, ['data', 'library', 'resolve', 'props'], ['ref', 'children']);
+    let root: HTMLDivElement | undefined;
 
-    // Elements are looked up in the ids registered by the GFUI elements of this document (registry.ts),
-    // never by querying the DOM.
-    const motion = createCoreMotion({
-        ...options,
-        root: getRoot as () => HTMLElement,
+    // Elements are looked up in the ids registered by the GFUI elements inside (registry.ts), never by querying the DOM.
+    const motion = createMotion({
+        data: options.data,
+        library: options.library,
+        props: options.props,
+        root: () => root as HTMLElement,
         resolve: options.resolve ?? ((id) => elementsOf(entry, id)),
     });
-
-    const entry = createEntry(motion);
-    registerOwner(owner, entry);
+    const entry = createEntry(motion, currentEntry());
+    (local.ref as ((m: MotionRef) => void) | undefined)?.(motion);
 
     onMount(() => {
-        const root = getRoot();
         if (root) registerRoot(entry, root);
-        else if (import.meta.env.DEV) console.warn('[Motion] createMotion: the root is not set after mount. Pass a getter, e.g. root: () => root.');
     });
 
     onCleanup(() => {
@@ -64,19 +61,26 @@ export function createMotion(options: CreateMotionOptions): Motion {
         motion.destroy();
     });
 
-    return motion;
+    // The root sits inside its own context too: its `data-gf-iid` registers with this motion and the ones around it.
+    return (
+        <MotionContext.Provider value={entry}>
+            <LayoutBase {...others} ref={(el: HTMLDivElement) => (root = el)}>
+                {local.children}
+            </LayoutBase>
+        </MotionContext.Provider>
+    );
 }
 
-/** The motion of the nearest `createMotion` up the component tree, or `undefined` when there is none. */
-export function useMotion(): Motion | undefined {
-    return findMotion(getOwner())?.motion;
+/** The motion of the nearest `Motion` around the component, or `undefined` when there is none. */
+export function useMotion(): MotionRef | undefined {
+    return currentEntry()?.motion;
 }
 
 export interface MotionShowProps {
     /** Mounts the children when true. When it turns false they play On destroy (or On hide) and unmount after it ends. */
     when: boolean | undefined | null;
-    /** The motion to play through. Default: the nearest `createMotion` up the component tree. */
-    motion?: Motion;
+    /** The motion to play through. Default: the nearest `Motion`'s. */
+    motion?: MotionRef;
     /**
      * Plays On create (or On show) when the children are mounted together with `MotionShow`.
      * Off by default: children's animations don't play when the screen opens, only its intro does.
@@ -94,10 +98,8 @@ export interface MotionShowProps {
  * The slots come from the elements' ids (`data-gf-id` / `attr:data-gf-id`) in the motion data.
  */
 export function MotionShow(props: MotionShowProps): JSX.Element {
-    // Picked when playing, by where the children are in the DOM: in production builds the nearest motion
-    // by owner can belong to a component placed before this one.
-    const candidates = motionsUp(getOwner());
-    const motionOf = () => props.motion ?? pick(candidates, elements()[0])?.motion;
+    const entry = currentEntry();
+    const motionOf = () => props.motion ?? (entry && !entry.disposed ? entry.motion : undefined);
 
     const [mounted, setMounted] = createSignal(!!untrack(() => props.when));
     const content = children(() => mounted() && props.children);
@@ -107,7 +109,7 @@ export function MotionShow(props: MotionShowProps): JSX.Element {
     let run = 0;
     let leaving = false;
 
-    const enter = (els: HTMLElement[], motion: Motion) => {
+    const enter = (els: HTMLElement[], motion: MotionRef) => {
         for (const el of els) void motion.slot(el, 'create');
     };
 
@@ -124,7 +126,6 @@ export function MotionShow(props: MotionShowProps): JSX.Element {
                 setMounted(true);
                 // GFUI components write `attr:data-gf-id` from an effect, which runs after this one: the slots
                 // are looked up by that attribute, so play once the children's effects have run (before paint).
-                // The motion is looked up then too, once the children are in the DOM.
                 queueMicrotask(() => {
                     const motion = motionOf();
                     if (motion && token === run && mounted()) enter(elements(), motion);

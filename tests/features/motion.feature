@@ -1,7 +1,7 @@
 Feature: Motion
 
   Scenario: useMotion finds the screen's motion from a child component
-    Given a screen that calls createMotion and a child that calls useMotion
+    Given a screen with a Motion root and a child that calls useMotion
     Then the child gets the screen's motion
     And useMotion outside any screen gets nothing
 
@@ -55,9 +55,10 @@ Feature: Motion
     Then it finds the instance root
 
   Scenario: A screen element placed after a component with its own motion belongs to the screen
-    Given a component with its own motion, followed by an element with attr:data-gf-id and a MotionShow in the screen
+    Given a component with its own Motion root, followed by an element with attr:data-gf-id, a child that calls useMotion and a MotionShow in the screen
     When the screen and the component play a custom trigger on that id
     Then the screen finds the element and the component does not
+    And useMotion gets the screen's motion
     And the MotionShow plays through the screen's motion
 
   Scenario: Native elements register through the motionTarget ref
