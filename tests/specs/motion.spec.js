@@ -40,6 +40,12 @@ describe('Motion', function () {
         assert.ok(result.midwayOpacity !== '' && opacity > 0 && opacity < 1, `the show animation should be playing midway (opacity ${result.midwayOpacity})`);
     });
 
+    it('MotionShow unmounts its child even when its exit is interrupted', async () => {
+        const result = await runScenario('show-leave-stopped');
+        assert.strictEqual(result.midway, true, 'the child should stay mounted while it hides');
+        assert.strictEqual(result.afterStop, false, 'the child should be unmounted after the stop');
+    });
+
     it('MotionShow unmounts its child only after the exit animation', async () => {
         const result = await runScenario('show-leave');
         assert.strictEqual(result.midway, true, 'the child should stay mounted while it hides');
@@ -81,6 +87,14 @@ describe('Motion', function () {
     it("A component instance's root is found by the screen that places it", async () => {
         const result = await runScenario('instance-iid');
         assert.strictEqual(result.found, true);
+    });
+
+    it('A screen element placed after a component with its own motion belongs to the screen', async () => {
+        const result = await runScenario('nested-after');
+        assert.strictEqual(result.screenFinds, true, 'the screen should find the element');
+        assert.strictEqual(result.cardFinds, false, 'the component should not find the element');
+        assert.deepStrictEqual(result.screenCalls, ['card:create'], 'the MotionShow should play through the screen');
+        assert.deepStrictEqual(result.cardCalls, []);
     });
 
     it('Native elements register through the motionTarget ref', async () => {

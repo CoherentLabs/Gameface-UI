@@ -224,7 +224,7 @@ It returns the gameface-motion instance, with the same methods ([`play`](https:/
 On top of the package, it:
 
 - calls `destroy()` when the component unmounts;
-- finds the elements of an id without querying the DOM. GFUI components with `attr:data-gf-id` register with the nearest motion when they mount and leave it when they unmount, so a lookup is a map read. Content rendered through a `Portal` (a `Modal`'s, for example) is found the same way, since it belongs to the component that renders it. A component instance's root (`attr:data-gf-iid`) also registers with the motions above it, so the screen that places the instance can animate it. Pass `resolve` to look elements up yourself;
+- finds the elements of an id without querying the DOM. GFUI components with `attr:data-gf-id` register with the nearest motion when they mount and leave it when they unmount, so a lookup is a map read. An element placed after a component that has its own motion still belongs to the screen. Content rendered through a `Portal` (a `Modal`'s, for example) is found the same way, since it belongs to the component that renders it. A component instance's root (`attr:data-gf-iid`) also registers with the motions above it, so the screen that places the instance can animate it. Pass `resolve` to look elements up yourself;
 - releases an element from the motion when it unmounts, so a timeline playing on it stops animating it and plays on for the rest.
 
 The options are those of gameface-motion's [createMotion](https://frontend-tools.coherent-labs.com/gameface-motion/api/create-motion/), except that `root` may also be a GFUI ref object (`{ element }`).
@@ -271,7 +271,7 @@ import { MotionShow } from '@components/Utility/Motion/Motion';
 | `appear` | `boolean` | `false` | Plays the enter animation when the children mount together with `MotionShow`. Off by default, because when a screen opens only the screen's own intro plays. |
 
 - When `when` turns true, the children mount and play their `create` slot, or `show` when they have no `create` slot, then their `loop` slot.
-- When `when` turns false, the children play their `destroy` slot (or `hide`) and are unmounted only when it has run to its end.
+- When `when` turns false, the children play their `destroy` slot (or `hide`) and are unmounted when it ends, also when something else stops it or takes the element over.
 - When `when` turns true again before that, the exit is reversed from where it is and the children stay mounted.
 - Children that are already hidden (`display: none` or `visibility: hidden` set by `motion.hide` or `gf-visible`) are unmounted at once.
 
@@ -339,4 +339,4 @@ Custom bindings run in JavaScript on every model update, which costs more than t
 
 ## motionOfElement
 
-`motionOfElement(el)` returns `{ motion }` for the screen or component that contains `el`: the motion the element registered with, or else the nearest motion root above it, following portal containers (`data-gf-owner`) to the document that owns them. Use it in code outside Solid, such as your own binding handlers.
+`motionOfElement(el)` returns the motion of the screen or component that contains `el`: the motion the element registered with, or else the nearest motion root above it, following portal containers (`data-gf-owner`) to the document that owns them. Use it in code outside Solid, such as your own binding handlers.

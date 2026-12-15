@@ -22,6 +22,11 @@ Feature: Motion
     When it turns off and back on before the exit ends
     Then the same child stays mounted and create plays to reverse the exit
 
+  Scenario: MotionShow unmounts its child even when its exit is interrupted
+    Given a MotionShow that is on
+    When it turns off and its exit is stopped before the end
+    Then the child is unmounted right after the stop
+
   Scenario: Children mounted with the screen don't animate unless appear is set
     Given a MotionShow that is on when the screen mounts
     Then nothing plays
@@ -48,6 +53,12 @@ Feature: Motion
     Given a component with its own motion whose root has attr:data-gf-iid
     When the screen plays a custom trigger on that instance id
     Then it finds the instance root
+
+  Scenario: A screen element placed after a component with its own motion belongs to the screen
+    Given a component with its own motion, followed by an element with attr:data-gf-id and a MotionShow in the screen
+    When the screen and the component play a custom trigger on that id
+    Then the screen finds the element and the component does not
+    And the MotionShow plays through the screen's motion
 
   Scenario: Native elements register through the motionTarget ref
     Given a native element with data-gf-id and ref={motionTarget}

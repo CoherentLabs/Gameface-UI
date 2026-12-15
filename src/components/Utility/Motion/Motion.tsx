@@ -2,7 +2,7 @@ import { children, createEffect, createSignal, getOwner, JSX, on, onCleanup, onM
 import { createMotion as createCoreMotion } from 'gameface-motion';
 import type { Motion, MotionOptions } from 'gameface-motion';
 import { setMotionElementHook } from '@components/BaseComponent/BaseComponent';
-import { createEntry, dispose, elementsOf, findMotion, isElement, isShown, registerMotionElement, registerOwner, registerRoot } from './registry';
+import { createEntry, dispose, elementsOf, findMotion, isElement, isShown, motionsUp, pick, registerMotionElement, registerOwner, registerRoot } from './registry';
 import { registerVisibleBinding } from './visibleBinding';
 
 export type * from 'gameface-motion';
@@ -89,13 +89,15 @@ export interface MotionShowProps {
 /**
  * A `<Show>` that animates: when `when` turns true it mounts its children and plays their
  * On create slot (On show when there is none); when it turns false it plays On destroy
- * (On hide when there is none) and unmounts them only once that ran to its end.
+ * (On hide when there is none) and unmounts them once that ends, however it ends.
  * Turning true again while they leave reverses the exit from where it is.
  * The slots come from the elements' ids (`data-gf-id` / `attr:data-gf-id`) in the motion data.
  */
 export function MotionShow(props: MotionShowProps): JSX.Element {
-    const entry = findMotion(getOwner());
-    const motionOf = () => props.motion ?? (entry && !entry.disposed ? entry.motion : undefined);
+    // Picked when playing, by where the children are in the DOM: in production builds the nearest motion
+    // by owner can belong to a component placed before this one.
+    const candidates = motionsUp(getOwner());
+    const motionOf = () => props.motion ?? pick(candidates, elements()[0])?.motion;
 
     const [mounted, setMounted] = createSignal(!!untrack(() => props.when));
     const content = children(() => mounted() && props.children);
@@ -116,19 +118,22 @@ export function MotionShow(props: MotionShowProps): JSX.Element {
 
     createEffect(on(() => !!props.when, (when) => {
         const token = ++run;
-        const motion = motionOf();
 
         if (when) {
             if (!mounted()) {
                 setMounted(true);
                 // GFUI components write `attr:data-gf-id` from an effect, which runs after this one: the slots
                 // are looked up by that attribute, so play once the children's effects have run (before paint).
-                if (motion) {
-                    queueMicrotask(() => {
-                        if (token === run && mounted()) enter(elements(), motion);
-                    });
-                }
-            } else if (leaving && motion) {
+                // The motion is looked up then too, once the children are in the DOM.
+                queueMicrotask(() => {
+                    const motion = motionOf();
+                    if (motion && token === run && mounted()) enter(elements(), motion);
+                });
+                leaving = false;
+                return;
+            }
+            const motion = motionOf();
+            if (leaving && motion) {
                 // Still mounted while leaving: create / show reverse the running exit.
                 enter(elements(), motion);
             }
@@ -138,6 +143,7 @@ export function MotionShow(props: MotionShowProps): JSX.Element {
 
         if (!mounted()) return;
         const els = elements();
+        const motion = motionOf();
         if (!motion) {
             setMounted(false);
             return;
@@ -155,8 +161,10 @@ export function MotionShow(props: MotionShowProps): JSX.Element {
             return;
         }
         leaving = true;
-        Promise.all(visible.map((el) => motion.slot(el, 'destroy'))).then((results) => {
-            if (token === run && results.every(Boolean)) unmount();
+        // Unmount once the exit is over, however it ended (it ran out, or was stopped or taken over by
+        // another animation). Only a newer `when` (a show while leaving) keeps the children.
+        void Promise.all(visible.map((el) => motion.slot(el, 'destroy'))).then(() => {
+            if (token === run) unmount();
         });
     }, { defer: true }));
 

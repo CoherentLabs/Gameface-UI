@@ -47,7 +47,7 @@ class VisibleBinding implements BindingHandler {
         if (previous === visible) return;
         shown.set(el, visible);
 
-        const motion = previous === undefined ? undefined : motionOfElement(el)?.motion;
+        const motion = previous === undefined ? undefined : motionOfElement(el);
         if (!motion) {
             apply(el, visible);
             return;

@@ -1,6 +1,6 @@
 import { children, getOwner, JSX, onCleanup, onMount } from 'solid-js';
 import type { Motion } from 'gameface-motion';
-import { findMotion, isElement, isShown } from './registry';
+import { isElement, isShown, motionsUp, pick } from './registry';
 
 /**
  * The show and hide hooks of an item that a container adds and removes: `useSpawnerItem()`
@@ -31,8 +31,10 @@ export interface MotionItemProps {
  * and removes the item, so there is no `when` to drive.
  */
 export function MotionItem(props: MotionItemProps): JSX.Element {
-    const entry = findMotion(getOwner());
-    const motionOf = () => props.motion ?? (entry && !entry.disposed ? entry.motion : undefined);
+    // Picked when playing, by where the children are in the DOM: in production builds the nearest motion
+    // by owner can belong to a component placed before this one.
+    const candidates = motionsUp(getOwner());
+    const motionOf = () => props.motion ?? pick(candidates, elements()[0])?.motion;
 
     const content = children(() => props.children);
     const elements = () => content.toArray().filter(isElement);

@@ -129,6 +129,25 @@ const scenarios: Record<string, (host: HTMLElement) => Promise<object>> = {
         return result;
     },
 
+    /** An exit stopped by something else still unmounts the child */
+    'show-leave-stopped': async (host) => {
+        let motion!: Motion;
+        const [when, setWhen] = createSignal(true);
+        const dispose = render(() => (
+            <Screen onReady={(m) => (motion = m)}>
+                <MotionShow when={when()}><div data-gf-id="card">Card</div></MotionShow>
+            </Screen>
+        ), host);
+        setWhen(false);
+        await wait(DURATION / 3);
+        const midway = isIn(host, 'card');
+        motion.stop(host.querySelector('[data-gf-id="card"]') as HTMLElement);
+        await frames(2);
+        const result = { midway, afterStop: isIn(host, 'card') };
+        dispose();
+        return result;
+    },
+
     /** Turned back on while leaving: the same element stays and its hide is reversed */
     'show-reverse': async (host) => {
         let log!: ReturnType<typeof spy>;
@@ -239,6 +258,35 @@ const scenarios: Record<string, (host: HTMLElement) => Promise<object>> = {
         const found = await screen.trigger('ping', 'inst');
         dispose();
         return { found };
+    },
+
+    /** In production builds a component and the screen placing it share an owner: what follows the component is still the screen's */
+    'nested-after': async (host) => {
+        let screen!: Motion;
+        let screenLog!: ReturnType<typeof spy>;
+        let card!: Motion;
+        let cardLog!: ReturnType<typeof spy>;
+        const Card = () => {
+            let root!: HTMLDivElement;
+            card = createMotion({ root: () => root, data, library });
+            cardLog = spy(card);
+            return <Block ref={root} attr:data-gf-id="card-inner">Card</Block>;
+        };
+        const [on, setOn] = createSignal(false);
+        const dispose = render(() => (
+            <Screen onReady={(m, l) => { screen = m; screenLog = l; }}>
+                <Card />
+                <Block attr:data-gf-id="popup">After</Block>
+                <MotionShow when={on()}><div data-gf-id="card">Shown</div></MotionShow>
+            </Screen>
+        ), host);
+        const screenFinds = await screen.trigger('ping', 'popup');
+        const cardFinds = await card.trigger('ping', 'popup');
+        setOn(true);
+        await frames(2);
+        const result = { screenFinds, cardFinds, screenCalls: screenLog.calls, cardCalls: cardLog.calls };
+        dispose();
+        return result;
     },
 
     /** Native elements register through the motionTarget ref */
