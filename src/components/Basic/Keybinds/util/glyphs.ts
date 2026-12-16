@@ -7,46 +7,46 @@ import { Component, JSX } from "solid-js";
  */
 export const GLYPHS = {
     // Face Buttons
-    '0': Image.icons.gamepad.xbox.a,
-    '1': Image.icons.gamepad.xbox.b,
-    '2': Image.icons.gamepad.xbox.x,
-    '3': Image.icons.gamepad.xbox.y,
+    '0': Image.glyphs.xbox.a,
+    '1': Image.glyphs.xbox.b,
+    '2': Image.glyphs.xbox.x,
+    '3': Image.glyphs.xbox.y,
 
     // Shoulder Buttons (Bumpers)
-    '4': Image.icons.gamepad.xbox.lb,
-    '5': Image.icons.gamepad.xbox.rb,
+    '4': Image.glyphs.xbox.lb,
+    '5': Image.glyphs.xbox.rb,
 
     // Triggers
-    '6': Image.icons.gamepad.xbox.lt,
-    '7': Image.icons.gamepad.xbox.rt,
+    '6': Image.glyphs.xbox.lt,
+    '7': Image.glyphs.xbox.rt,
 
     // Navigation / Center Buttons
-    '8': Image.icons.gamepad.xbox.view,  // Often used as 'Back' or 'Select'
-    '9': Image.icons.gamepad.xbox.menu,  // Often used as 'Start'
+    '8': Image.glyphs.xbox.view,  // Often used as 'Back' or 'Select'
+    '9': Image.glyphs.xbox.menu,  // Often used as 'Start'
     
     // Stick Presses (L3 / R3)
-    '10': Image.icons.gamepad.xbox.leftStickPress,
-    '11': Image.icons.gamepad.xbox.rightStickPress,
+    '10': Image.glyphs.xbox.leftStickPress,
+    '11': Image.glyphs.xbox.rightStickPress,
 
     // D-Pad
-    '12': Image.icons.gamepad.xbox.dpadUp,
-    '13': Image.icons.gamepad.xbox.dpadDown,
-    '14': Image.icons.gamepad.xbox.dpadLeft,
-    '15': Image.icons.gamepad.xbox.dpadRight,
+    '12': Image.glyphs.xbox.dpadUp,
+    '13': Image.glyphs.xbox.dpadDown,
+    '14': Image.glyphs.xbox.dpadLeft,
+    '15': Image.glyphs.xbox.dpadRight,
 
     // Additional Button (Xbox Guide/Share)
-    '16': Image.icons.gamepad.xbox.share,
+    '16': Image.glyphs.xbox.share,
 
-    'right.joystick': Image.icons.gamepad.xbox.rightStick,
-    'left.joystick': Image.icons.gamepad.xbox.leftStick,
-    'left.joystick.down': Image.icons.gamepad.xbox.leftStick,
-    'left.joystick.up': Image.icons.gamepad.xbox.leftStick,
-    'left.joystick.left': Image.icons.gamepad.xbox.leftStick,
-    'left.joystick.right': Image.icons.gamepad.xbox.leftStick,
-    'right.joystick.down': Image.icons.gamepad.xbox.rightStick,
-    'right.joystick.up': Image.icons.gamepad.xbox.rightStick,
-    'right.joystick.left': Image.icons.gamepad.xbox.rightStick,
-    'right.joystick.right': Image.icons.gamepad.xbox.rightStick
+    'right.joystick': Image.glyphs.xbox.rightStick,
+    'left.joystick': Image.glyphs.xbox.leftStick,
+    'left.joystick.down': Image.glyphs.xbox.leftStick,
+    'left.joystick.up': Image.glyphs.xbox.leftStick,
+    'left.joystick.left': Image.glyphs.xbox.leftStick,
+    'left.joystick.right': Image.glyphs.xbox.leftStick,
+    'right.joystick.down': Image.glyphs.xbox.rightStick,
+    'right.joystick.up': Image.glyphs.xbox.rightStick,
+    'right.joystick.left': Image.glyphs.xbox.rightStick,
+    'right.joystick.right': Image.glyphs.xbox.rightStick
 };
 
 export type GamepadBindingCode = keyof typeof GLYPHS;

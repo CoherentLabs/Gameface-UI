@@ -15,6 +15,8 @@ The GamefaceUI template provides dedicated folders for storing all asset files a
 | `/src/components/`         | `@components`     |
 | `/src/custom-components/`  | `@custom-components` |
 
+`@assets` and `@custom-components` also cover the active [template](/docs/concepts/template/#templates): they look in `/templates/${id}/src/assets` or `/templates/${id}/src/custom-components` first, then in `/src`. For example, `@assets/scss/variables` finds `/src/assets/scss/_variables.scss` from template code too. Use these aliases rather than relative paths to reach `src/` from a template, since a relative path from `/templates/${id}/src` does not lead to `/src`.
+
 ## Using Alias Imports
 
 Consider the following folder structure:

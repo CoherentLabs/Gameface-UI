@@ -4,9 +4,9 @@
     "allowImportingTsExtensions": true,
     "paths": {
       "@components/*": ["../src/components/*"],
-      "@custom-components/*": ["../src/custom-components/*"],
+      "@custom-components/*": ["../src/custom-components/*", "../templates/starter/src/custom-components/*"],
       "@recipes/*": ["../src/recipes/*"],
-      "@assets/*": ["../src/assets/*"],
+      "@assets/*": ["../src/assets/*", "../templates/starter/src/assets/*"],
       "@docs-components/*": ["./src/components/*"],
     }
   }

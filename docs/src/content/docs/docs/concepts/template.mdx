@@ -13,6 +13,9 @@ The boilerplate project is organized with the following structure:
 
 - src
   - assets
+    - glyphs/ controller button images, one folder per platform
+    - scss
+      - _variables.scss
   - components
     - Basic/
     - Layout/
@@ -21,18 +24,28 @@ The boilerplate project is organized with the following structure:
   - custom-components/
   - views
     - global.scss
-    - hud
-      - Hud.tsx
-      - Hud.module.scss
-    - menu
-      - global.scss
-      - Menu.tsx
-      - Menu.module.scss
+- templates
+  - blank
+    - template.json
+    - src
+      - views
+        - hello-world/
+  - starter
+    - template.json
+    - src
+      - assets/
+      - custom-components/
+      - views
+        - hud/
+        - inventory/
+        - menu/
 - package.json
 - tsconfig.json
 - vite.config.mts
 
 </FileTree>
+
+`src/` holds everything a project needs - the components, the styles and the build setup - but no Views of its own. The sample Views live in [templates](#templates) that are laid over `src/`.
 
 To provide a clearer understanding of the rationale behind this structure, we will explain it in greater detail.
 
@@ -47,6 +60,11 @@ The project's configuration is managed through three key files: `package.json`, 
 ## Assets
 
 The `/src/assets` directory is designated for all UI assets used in the development process. This folder can include files such as `.png`, `.svg`, fonts, and other resources.
+
+It also comes with a few files that the project's styles and components build on:
+
+- **`glyphs/`** holds the controller button images, one folder per platform: `xbox`, `playstation`, `switch` and `pc`. The [Keybinds](/components/basic/keybinds/) component reads its default glyphs from here, and you can use them with `Image.glyphs.xbox.a` (see [Images and atlases](/docs/concepts/images-and-atlases/)).
+- **`scss/_variables.scss`** defines the design tokens - colors, spacing, sizes - as SCSS variables. They are available in every `.scss` file without an import.
 
 ## GamefaceUI Components
 
@@ -128,3 +146,39 @@ body {
   color: white;
 }
 ```
+
+## Templates
+
+A template is a set of Views - with their own custom components and assets - laid over `src/`. Each one is a folder in `/templates` with a `template.json` (its name and description) and a `src/` folder that mirrors the project's `src/`:
+
+| Template | What it contains |
+| --- | --- |
+| `blank` | A single `hello-world` View. |
+| `starter` | A sample HUD, inventory and settings menu, built with GamefaceUI components. |
+
+One template is active at a time, `starter` by default. Its Views are served and built together with the Views in `/src/views`, as if its files had been copied into `src/`. A template file replaces a file at the same path in `src/`.
+
+:::caution
+This includes `/src/views/global.scss`. A template that brings its own `views/global.scss` replaces the shared one, so copy the shared rules it still needs.
+:::
+
+To try another template, open `http://localhost:3000` while the development server runs: the page lists the Views of every template, and opening one from another template switches the server to it. To start or build with another template, pass its id as the Vite mode:
+
+```bash
+npm run dev -- --mode blank
+npm run build -- --mode blank
+```
+
+:::tip
+Import files from `src/` in template code through the `@assets` and `@custom-components` aliases rather than relative paths such as `../../../assets`. The aliases look in the active template first, then in `src/`. See [importing assets and components](/docs/concepts/assets).
+
+Type checking in your code editor and with `tsc` always resolves the aliases against `starter`, so an import that only `starter` has passes there. Building with `--mode <id>` checks the imports of that template.
+:::
+
+### Starting your own UI
+
+Your own Views go in `/src/views`, as described in [Creating a View](#creating-a-view). They are served next to the active template's Views. Once your own Views are in place and you no longer need the samples, delete the `/templates` folder: the project then uses `src/` alone.
+
+### Adding a template
+
+Create `/templates/${id}/template.json` with a `name` and a `description`, and put its Views in `/templates/${id}/src/views`. Custom components and assets go in `/templates/${id}/src/custom-components` and `/templates/${id}/src/assets`. Any folder in `/templates` that has a `template.json` is picked up.

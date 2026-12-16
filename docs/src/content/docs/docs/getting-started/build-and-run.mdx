@@ -8,7 +8,9 @@ sidebar:
 
 To create a production build, run `npm run build` from this folder. This will generate a production build within the `dist` directory.
 
-Each view located in `src/views` will be built into `dist/${viewName}`. For instance, `src/views/hud` will be built in `dist/hud`.
+Each view located in `src/views`, and in the active [template](/docs/concepts/template/#templates), will be built into `dist/${viewName}`. For instance, the Starter template's `hud` view will be built in `dist/hud`.
+
+The `starter` template is built by default. To build another one, pass its id as the Vite mode, for example `npm run build -- --mode blank`.
 
 To run the project, open the specific view by loading the `index.html` in the corresponding `dist/${viewName}` directory. For example, to load the hud view, open `dist/hud/index.html`.
 
@@ -16,7 +18,7 @@ To run the project, open the specific view by loading the `index.html` in the co
 
 To start the project in development mode, run `npm run dev` from this folder. This will start a server on `localhost:${port}`, typically on port `3000`.
 
-Opening `http://localhost:3000` lists every view in `src/views` with a link to it, so you can pick one from there.
+Opening `http://localhost:3000` lists every view in `src/views` and the views of every template, grouped by template, so you can pick one from there. Opening a view of a template other than the active one switches the server to that template first, which takes about a second.
 
 To go straight to a view, navigate to `http://localhost:3000/${viewName}` - for example `http://localhost:3000/hud`. The trailing slash is optional.
 

@@ -12,7 +12,7 @@ This page covers the build side only. The authoring API is documented on the [`I
 
 ## What the plugin does
 
-During the build, `Image.icons.gamepad.xbox.a` is rewritten to the real asset file. That lets the bundler see exactly which images each view can reach.
+During the build, `Image.glyphs.xbox.a` is rewritten to the real asset file. That lets the bundler see exactly which images each view can reach.
 
 When atlas generation is enabled, the plugin packs those images into one or more PNG sheets and writes a lookup object into the view entry file:
 
@@ -53,7 +53,7 @@ gamefaceImages({
 | `atlas` | `undefined` | Which images to pack, as groups. Omit it and nothing is packed. |
 | `atlasDefaults` | see [Key settings](#key-settings) | Base settings used by every group. |
 
-The generated types file is rewritten on every build and during dev. It describes the shape of your `src/assets` tree, which makes `Image.icons.gamepad.xbox.a` autocomplete and fail at compile time if you mistype it.
+The generated types file is rewritten on every build and during dev. It describes the shape of your `src/assets` tree, which makes `Image.glyphs.xbox.a` autocomplete and fail at compile time if you mistype it.
 
 <Aside type="note">
 Atlassing is opt-in. Without `atlas`, the plugin still provides the `Image.*` syntax and generated types, but every image ships as an individual file.
@@ -73,8 +73,8 @@ Use an object for custom rules:
 atlas: [
   'icons/hud',
   {
-    include: 'icons/gamepad/**',
-    exclude: 'icons/gamepad/ps5/**',
+    include: 'glyphs/**',
+    exclude: 'glyphs/playstation/**',
     name: 'glyphs',
     padding: 4,
   },
@@ -122,7 +122,7 @@ The `options` rule is enforced only when the plugin can read the props. It canno
 ```jsx
 <Image.icons.hud.weapon {...rest} />
 // OR
-const glyphs = { a: Image.icons.gamepad.xbox.a };
+const glyphs = { a: Image.glyphs.xbox.a };
 <Dynamic component={glyphs[key()]} />
 ```
 
@@ -153,11 +153,11 @@ The important number is the GPU texture memory estimate, not the disk size. A 10
 The build cannot know which key will run, so `[key]` puts every image under that folder into the view, and onto its sheet. List the images you need in an explicit map instead:
 
 ```jsx del={1} ins={3-7}
-<Dynamic component={Image.icons.gamepad.ps5[key()]} />  // every ps5 glyph
+<Dynamic component={Image.glyphs.playstation[key()]} />  // every PlayStation glyph
 
 const glyphs = {
-    cross: Image.icons.gamepad.ps5.cross,
-    circle: Image.icons.gamepad.ps5.circle,
+    cross: Image.glyphs.playstation.cross,
+    circle: Image.glyphs.playstation.circle,
 };
 <Dynamic component={glyphs[key()]} />                   // only these two
 ```
@@ -183,7 +183,7 @@ atlas: [{ include: 'icons/hud', keepOriginals: true }],
 `Image` renders a `div` with a background, which `cohinline` and `InlineTextBlock` do not draw on child elements. Use a plain `<img>` there. It is not packed:
 
 ```jsx
-import xboxA from '@assets/icons/gamepad/xbox/a.png';
+import xboxA from '@assets/glyphs/xbox/a.png';
 
 <InlineTextBlock>
     Press <img src={xboxA} class="glyph" /> to jump

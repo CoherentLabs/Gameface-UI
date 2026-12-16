@@ -2,7 +2,7 @@ import { createSignal, createMemo, onMount, onCleanup, For } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import grandeImage from '@assets/icons/hud/grenade.png'
 import weaponImage from '@assets/icons/hud/weapon.png'
-import xboxA from '@assets/icons/gamepad/xbox/a.png'
+import xboxA from '@assets/glyphs/xbox/a.png'
 import Image from "@components/Media/Image/Image";
 import MaskImage from "@components/Media/MaskImage/MaskImage";
 import LiveView from "@components/Media/LiveView/LiveView";
@@ -71,11 +71,11 @@ const MediaTest = () => {
             </MaskImage>
 
             {/* The dot path, and the same file imported by hand - both must resolve to one asset. */}
-            <Image.icons.gamepad.xbox.a class={selectors.imageDot} />
+            <Image.glyphs.xbox.a class={selectors.imageDot} />
             <Image src={xboxA} class={selectors.imageDotRef} />
 
             {/* A computed key: the plugin hands out the whole xbox folder as components. */}
-            <Dynamic component={Image.icons.gamepad.xbox[glyph()]} class={selectors.imageDynamic} />
+            <Dynamic component={Image.glyphs.xbox[glyph()]} class={selectors.imageDynamic} />
 
             {/* Option values the stylesheet has no class for fall through to inline styles. */}
             <Image src={src()} options={{ size: '50px 50px', position: '10px 20px' }} class={selectors.imageCustomOptions} />

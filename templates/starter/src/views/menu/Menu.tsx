@@ -329,25 +329,25 @@ const Menu = () => {
                                                             <Match when={inputType() === "gamepad"}>
                                                                 <Flex align-items="center">
                                                                     <Block class={styles['button-glyph']}>
-                                                                        <Image.icons.gamepad.xbox.b />
+                                                                        <Image.glyphs.xbox.b />
                                                                     </Block> 
                                                                     Back
                                                                 </Flex>
                                                                 <Flex align-items="center">
                                                                     <Block class={styles['button-glyph']}>
-                                                                        <Image.icons.gamepad.xbox.a />
+                                                                        <Image.glyphs.xbox.a />
                                                                     </Block> 
                                                                     Select
                                                                 </Flex>
                                                                 <Flex align-items="center">
                                                                     <Block class={styles['button-glyph']}>
-                                                                        <Image.icons.gamepad.xbox.lb />
+                                                                        <Image.glyphs.xbox.lb />
                                                                     </Block>
                                                                     Tab left
                                                                 </Flex>
                                                                 <Flex align-items="center">
                                                                     <Block class={styles['button-glyph']}>
-                                                                        <Image.icons.gamepad.xbox.rb />
+                                                                        <Image.glyphs.xbox.rb />
                                                                     </Block>
                                                                     Tab right
                                                                 </Flex>
