@@ -8,8 +8,8 @@ import path from 'node:path';
  * holds the editor's project templates in `templates/<id>/` - their own views,
  * custom components and assets - and lays one of them over `src/`, the same way
  * the editor copies a template on top of the boilerplate. It defaults to
- * `starter`; switch it from the dev server's views page, or start with the
- * `TEMPLATE` environment variable.
+ * `starter`; switch it from the dev server's views page, or start with
+ * `--mode <id>`.
  *
  * Plain JavaScript so `npm run gen-images` can use it without a TypeScript loader.
  */
@@ -63,10 +63,10 @@ export function readTemplate(projectRoot, id) {
 
 /**
  * @param {string} projectRoot
- * @param {string | undefined} [template] Defaults to the `TEMPLATE` environment variable, then `starter`.
+ * @param {string | undefined} [template] Defaults to `starter`.
  * @returns {ProjectRoots}
  */
-export function projectRoots(projectRoot, template = process.env.TEMPLATE) {
+export function projectRoots(projectRoot, template) {
     const src = [path.join(projectRoot, 'src')];
     const templates = listTemplates(projectRoot);
     let chosen = null;
@@ -74,7 +74,7 @@ export function projectRoots(projectRoot, template = process.env.TEMPLATE) {
     if (templates.length > 0) {
         chosen = template || DEFAULT_TEMPLATE;
         if (!templates.includes(chosen)) {
-            throw new Error(`TEMPLATE=${chosen} is not a template. Use one of: ${templates.join(', ')}.`);
+            throw new Error(`"${chosen}" is not a template. Use one of: ${templates.join(', ')}.`);
         }
         src.push(path.join(projectRoot, 'templates', chosen, 'src'));
     }

@@ -19,8 +19,19 @@ Feature: Project templates
     Then that view is listed and opens
 
   @manual
+  Scenario: A src/views view replaced by the active template is marked
+    Given a view in src/views with the same name as a view of the active template
+    When the views page is opened
+    Then both are listed, the template's view opens, and the src/views one is marked replaced with no link
+
+  @manual
+  Scenario: The dev server starts with the template given on the command line
+    When the dev server starts with --mode blank
+    Then the views page marks Blank active
+
+  @manual
   Scenario: A build holds the views of one template
-    When the project is built with TEMPLATE=blank
+    When the project is built with --mode blank
     Then dist holds hello-world and none of Starter's views
 
   @manual
@@ -28,6 +39,18 @@ Feature: Project templates
     When the templates are exported to a new folder
     Then the folder holds boilerplate/src with no views besides views/global.scss and no recipes
     And it holds templates/blank/template.json and templates/starter/template.json, each next to its src folder
+
+  @manual
+  Scenario: A project made from the export builds
+    Given the boilerplate with a template's src copied over it
+    When the project is built
+    Then it builds with that template's views
+
+  @manual
+  Scenario: The export writes to dist-editor without --force when it is named
+    Given dist-editor holds files
+    When the templates are exported with -p dist-editor
+    Then the export replaces them without asking for --force
 
   @manual
   Scenario: The export stops on a folder that is not empty
@@ -50,9 +73,3 @@ Feature: Project templates
   Scenario: The export refuses ignored folders inside the repo
     When the templates are exported to node_modules with --force
     Then the export stops with an error and node_modules is untouched
-
-  @manual
-  Scenario: The test build uses Starter whatever template is set
-    Given TEMPLATE is set to blank
-    When the test build runs
-    Then it builds, with the test fixtures' Starter assets resolved

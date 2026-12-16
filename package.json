@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "start": "vite",
-    "dev": "concurrently \"vite\" \"npm run gen-images -- --watch\"",
+    "dev": "concurrently -P \"vite {@}\" \"npm run gen-images -- --watch\" --",
     "build": "npm run gen-images && vite build",
     "run-test": "node ./scripts/test.js",
     "dev:host": "vite --host --mode test",

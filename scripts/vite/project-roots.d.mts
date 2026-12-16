@@ -37,7 +37,7 @@ export declare function readTemplate(projectRoot: string, id: string): TemplateI
 
 /**
  * `src/`, plus the template laid over it when the project has a `templates/`
- * folder. `template` defaults to the `TEMPLATE` environment variable, then `starter`.
+ * folder. `template` defaults to `starter`.
  *
  * @throws If `template` names no template.
  */

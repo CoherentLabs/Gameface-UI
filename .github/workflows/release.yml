@@ -45,16 +45,23 @@ jobs:
       - name: Generate registry
         run: npm run gen-registry
 
+      # The boilerplate and the project templates in the layout the Coherent Editor
+      # bundles (boilerplate/, templates/<id>/). Also a release asset, never committed.
+      - name: Export editor templates
+        run: |
+          npm run export-editor-templates
+          (cd dist-editor && zip -qr ../editor-templates.zip .)
+
       - name: Tag current commit with version
         run: |
           git tag -a v$VERSION -m "Changelog: $CHANGELOG_URL"
           git push origin "v$VERSION"
 
-      - name: Publish release with the registry attached
+      - name: Publish release with the registry and editor templates attached
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "v$VERSION" registry.json \
+          gh release create "v$VERSION" registry.json editor-templates.zip \
             --verify-tag \
             --title "v$VERSION" \
             --notes "Changelog: $CHANGELOG_URL"

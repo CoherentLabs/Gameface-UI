@@ -16,8 +16,6 @@ The boilerplate project is organized with the following structure:
     - glyphs/ controller button images, one folder per platform
     - scss
       - _variables.scss
-      - _modes.scss
-    - animations.json
   - components
     - Basic/
     - Layout/
@@ -67,8 +65,6 @@ It also comes with a few files that the project's styles and components build on
 
 - **`glyphs/`** holds the controller button images, one folder per platform: `xbox`, `playstation`, `switch` and `pc`. The [Keybinds](/components/basic/keybinds/) component reads its default glyphs from here, and you can use them with `Image.glyphs.xbox.a` (see [Images and atlases](/docs/concepts/images-and-atlases/)).
 - **`scss/_variables.scss`** defines the design tokens - colors, spacing, sizes - as SCSS variables. They are available in every `.scss` file without an import.
-- **`scss/_modes.scss`** exposes the same tokens as CSS custom properties on `:root` (`var(--primaryColor)`), so styles can read them at runtime. It is loaded by `/src/views/global.scss`. When you add or rename a token in `_variables.scss`, update it here as well.
-- **`animations.json`** is where a project's shared animations are kept. It starts empty.
 
 ## GamefaceUI Components
 
@@ -163,18 +159,20 @@ A template is a set of Views - with their own custom components and assets - lai
 One template is active at a time, `starter` by default. Its Views are served and built together with the Views in `/src/views`, as if its files had been copied into `src/`. A template file replaces a file at the same path in `src/`.
 
 :::caution
-This includes `/src/views/global.scss`. A template that brings its own `views/global.scss` replaces the shared one, so start it with `@use '@assets/scss/modes';` to keep the token variables, and copy any other shared rules it still needs.
+This includes `/src/views/global.scss`. A template that brings its own `views/global.scss` replaces the shared one, so copy the shared rules it still needs.
 :::
 
-To try another template, open `http://localhost:3000` while the development server runs: the page lists the Views of every template, and opening one from another template switches the server to it. To build another template, set the `TEMPLATE` environment variable:
+To try another template, open `http://localhost:3000` while the development server runs: the page lists the Views of every template, and opening one from another template switches the server to it. To start or build with another template, pass its id as the Vite mode:
 
 ```bash
-TEMPLATE=blank npm run build
-# PowerShell: $env:TEMPLATE='blank'; npm run build
+npm run dev -- --mode blank
+npm run build -- --mode blank
 ```
 
 :::tip
 Import files from `src/` in template code through the `@assets` and `@custom-components` aliases rather than relative paths such as `../../../assets`. The aliases look in the active template first, then in `src/`. See [importing assets and components](/docs/concepts/assets).
+
+Type checking in your code editor and with `tsc` always resolves the aliases against `starter`, so an import that only `starter` has passes there. Building with `--mode <id>` checks the imports of that template.
 :::
 
 ### Starting your own UI

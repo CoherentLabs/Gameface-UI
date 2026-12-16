@@ -60,7 +60,8 @@ if (options.help) {
 }
 
 const OUT = path.resolve(ROOT, options.path ?? DEFAULT_OUT);
-const isDefaultOut = options.path === undefined;
+// dist-editor is emptied without --force, whether -p names it or not.
+const isDefaultOut = path.relative(path.join(ROOT, DEFAULT_OUT), OUT) === '';
 
 /** True when `inner` is `outer` or inside it. Case-insensitive on Windows. */
 function isWithin(inner, outer) {

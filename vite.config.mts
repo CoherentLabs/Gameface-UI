@@ -11,11 +11,22 @@ import styleTomPlugin from './scripts/babel/style-tom-plugin.mts';
 import { styleTomReport } from './scripts/babel/style-tom-report.mts';
 import { projectRoots, overlayAlias, listTemplates, readTemplate } from './scripts/vite/project-roots.mjs';
 
+// The template picked on the dev server's views page. It is kept on `globalThis`
+// because the server restarts with the same `--mode` and re-imports this file.
+const SELECTED = Symbol.for('gameface-ui.selected-template');
+const store = globalThis as { [SELECTED]?: string };
+
+/** `--mode <id>` picks the template; Vite's own default modes leave it at Starter. */
+function templateFromMode(mode: string) {
+  if (mode === 'test') return 'starter'; // the test fixtures import Starter's assets
+  if (store[SELECTED]) return store[SELECTED];
+  return mode === 'development' || mode === 'production' ? undefined : mode;
+}
+
 export default defineConfig(({ mode }) => {
   const root = mode === 'test' ? 'tests/src/views' : 'src/views';
-  // `src/`, plus the active template laid over it (picked on the views page, see docs/concepts/template.mdx).
-  // The test build always takes Starter: the test fixtures import its assets.
-  const roots = projectRoots(__dirname, mode === 'test' ? 'starter' : undefined);
+  // `src/`, plus the active template laid over it (see docs/concepts/template.mdx).
+  const roots = projectRoots(__dirname, templateFromMode(mode));
 
   // The views' pages are generated in memory, so Vite finds no HTML to scan for
   // dependencies and would discover them on a page's first load, re-bundle and
@@ -38,8 +49,8 @@ export default defineConfig(({ mode }) => {
             ...readTemplate(__dirname, id),
             views: resolve(__dirname, 'templates', id, 'src/views'),
           })),
-          // The views plugin restarts the server after this, and the config reads TEMPLATE again.
-          select: (id) => { process.env.TEMPLATE = id; },
+          // The views plugin restarts the server after this, and the config reads the selection again.
+          select: (id) => { store[SELECTED] = id; },
         },
       }),
       eslint({

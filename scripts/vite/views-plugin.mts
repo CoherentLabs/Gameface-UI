@@ -115,7 +115,7 @@ function discoverAllViews(roots: string[]): View[] {
 /**
  * The root `global.scss` of the topmost root that has one. A template's replaces
  * the boilerplate's, as it does when the editor copies the template over the
- * boilerplate, so it has to load `_modes.scss` itself.
+ * boilerplate.
  */
 function findRootGlobalStyle(roots: string[]) {
     for (const root of [...roots].reverse()) {
@@ -210,6 +210,8 @@ const PAGE_STYLE = `
               border: 0.0625rem solid #2c2e36; border-radius: 0.375rem;
               background-color: #1c1e24; cursor: pointer; }
       .item:hover { border-color: #4c8dff; background-color: #22252d; }
+      .replaced { cursor: default; opacity: 0.5; }
+      .replaced:hover { border-color: #2c2e36; background-color: #1c1e24; }
       .name { font-size: 1rem; }
       .path { color: #8a8d96; font-size: 0.8125rem; }
       .empty { color: #8a8d96; }
@@ -218,12 +220,20 @@ const PAGE_STYLE = `
 /**
  * One row per view. A view of a template other than the running one also carries
  * `data-template`, so a click switches the server to it before opening the view.
+ * A view the running template replaces (`replacedBy`: its name) gets no link,
+ * since its address opens the template's view.
  */
-function generateViewRows(views: View[], template?: TemplateInfo) {
+function generateViewRows(views: View[], template?: TemplateInfo, replacedBy?: string) {
     return views
         .map((view) => {
             const name = escapeHtml(view.name);
             const component = escapeHtml(toPosix(path.relative(path.dirname(view.dir), view.component)));
+            if (replacedBy) {
+                return `        <div class="item replaced">
+          <div class="name">${name}</div>
+          <div class="path">replaced by ${escapeHtml(replacedBy)}</div>
+        </div>`;
+            }
             const switchTo = template
                 ? ` data-template="${escapeHtml(template.id)}" data-name="${escapeHtml(template.name)}"`
                 : '';
@@ -236,9 +246,11 @@ function generateViewRows(views: View[], template?: TemplateInfo) {
         .join('\n');
 }
 
+const templateViews = (template: TemplateInfo) => discoverViews(template.views).sort((a, b) => a.name.localeCompare(b.name));
+
 /** A template's heading - name, "active" on the running one, folder - and its views. */
 function generateTemplateGroup(template: TemplateInfo, active: boolean) {
-    const views = discoverViews(template.views).sort((a, b) => a.name.localeCompare(b.name));
+    const views = templateViews(template);
     const title = template.description ? ` title="${escapeHtml(template.description)}"` : '';
     const rows = views.length
         ? `<div class="list">\n${generateViewRows(views, active ? undefined : template)}\n      </div>`
@@ -311,11 +323,17 @@ const TEMPLATE_SCRIPT = `
  *
  * Without templates it lists the views. With templates it lists the views of
  * `viewsRoot` itself (only when there are any), then every template with its
- * views: the running one marked active, the others a click away.
+ * views: the running one marked active, the others a click away. A view of
+ * `viewsRoot` that the running template has too is marked replaced.
  */
 function generateIndexPage(views: View[], viewsRoot: string, templates?: TemplateSwitch) {
     const root = escapeHtml(toPosix(viewsRoot));
-    const ownViews = views.length ? `<div class="list">\n${generateViewRows(views)}\n      </div>` : '';
+    const active = templates?.templates.find((template) => template.id === templates.current);
+    const replaced = new Set(active ? templateViews(active).map((view) => view.name) : []);
+    const rows = views
+        .map((view) => generateViewRows([view], undefined, replaced.has(view.name) ? active!.name : undefined))
+        .join('\n');
+    const ownViews = views.length ? `<div class="list">\n${rows}\n      </div>` : '';
 
     let subtitle: string;
     let body: string;
