@@ -35,8 +35,7 @@ import styles from './AttrForwarding.module.scss';
 
 // Every slot (and every root with its own attr:* forwarding or a portal) gets `class="p-<name>"`
 // and `attr:data-probe="<name>"`: the spec checks that both land on the same element, and that
-// `data-tick` follows the tick signal. Props are written out, not spread from a helper: spreading
-// a call onto a GFUI component makes its props a proxy that ignores `props.componentClasses = …`.
+// `data-tick` follows the tick signal.
 
 const cellStyle: JSX.CSSProperties = { width: '18vw', 'margin': '0.5vh' };
 const Cell: ParentComponent = (props) => <div style={cellStyle}>{props.children}</div>;

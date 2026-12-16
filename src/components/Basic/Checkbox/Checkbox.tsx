@@ -51,8 +51,6 @@ const Checkbox: ParentComponent<CheckBoxProps> = (props) => {
     });
 
 
-    props.componentClasses = () => checkboxClasses();
-
     const toggle = () => {
         if (props.disabled) return;
 
@@ -81,7 +79,7 @@ const Checkbox: ParentComponent<CheckBoxProps> = (props) => {
         <CheckboxContext.Provider value={{ checked }}>
             <div
                 ref={element!}
-                use:baseComponent={props}
+                use:baseComponent={{ props, classes: checkboxClasses }}
                 use:navigationActions={mergeNavigationActions(props, { 'select': toggle })}
                 onclick={toggle}>
 

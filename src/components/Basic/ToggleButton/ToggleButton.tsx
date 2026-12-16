@@ -57,8 +57,6 @@ const ToggleButton: ParentComponent<ToggleButtonProps> = (props) => {
     });
 
 
-    props.componentClasses = () => toggleButtonClasses();
-
     const toggle = () => {
         if (props.disabled) return;
 
@@ -85,7 +83,7 @@ const ToggleButton: ParentComponent<ToggleButtonProps> = (props) => {
         <ToggleButtonContext.Provider value={{ checked }}>
             <div
                 ref={element!}
-                use:baseComponent={props}
+                use:baseComponent={{ props, classes: toggleButtonClasses }}
                 use:navigationActions={mergeNavigationActions(props, {'select': toggle})}
                 onclick={toggle}>
 

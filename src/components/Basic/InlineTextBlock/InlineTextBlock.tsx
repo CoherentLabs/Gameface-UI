@@ -5,7 +5,7 @@ import baseComponent, { navigationActions } from "@components/BaseComponent/Base
 const InlineTextBlock: ParentComponent<ComponentProps> = (props) => {
     return <p cohinline
         ref={props.ref as HTMLParagraphElement}
-        use:baseComponent={props}
+        use:baseComponent={{ props }}
         use:navigationActions={{
             anchor: props.anchor,
             ...props.onAction,

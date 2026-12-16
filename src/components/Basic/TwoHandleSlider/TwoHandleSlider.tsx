@@ -216,8 +216,6 @@ const TwoHandleSlider: ParentComponent<SliderProps> = (props) => {
         scheduleCommit();
     }
 
-    props.componentClasses = () => SliderClasses();
-
     onMount(() => {
         if (!props.ref || !element) return;
 
@@ -252,7 +250,7 @@ const TwoHandleSlider: ParentComponent<SliderProps> = (props) => {
             ref={element!}
             on:focusin={() => setNavEngaged(true)}
             on:focusout={() => setNavEngaged(false)}
-            use:baseComponent={props}
+            use:baseComponent={{ props, classes: SliderClasses }}
             use:navigationActions={mergeNavigationActions(props, defaultActions)}>
             <SliderTrack handleClick={handleTrackClick} ref={trackElement} parentChildren={props.children}>
                 {/* Left */}

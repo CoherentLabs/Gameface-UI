@@ -8,5 +8,6 @@
   "key": "key",
   "keyPress": "key-press",
   "reactivity": "reactivity",
-  "attributes": "attributes"
+  "attributes": "attributes",
+  "expressionClass": "expression-class"
 }

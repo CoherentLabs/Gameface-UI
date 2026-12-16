@@ -39,12 +39,10 @@ const InputWrapper: ParentComponent<InputWrapperProps> = (wrapperProps) => {
         });
     });
     
-    wrapperProps.props.componentClasses = () => inputWrapperClasses();
-    
     return (
-        <div 
+        <div
             ref={element!}
-            use:baseComponent={wrapperProps.props}
+            use:baseComponent={{ props: wrapperProps.props, classes: inputWrapperClasses }}
             use:navigationActions={mergeNavigationActions(wrapperProps.props, {
                 'select': () => {
                     nav?.pauseNavigation();

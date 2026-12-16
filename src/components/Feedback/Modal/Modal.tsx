@@ -52,7 +52,6 @@ const Modal: ParentComponent<ModalProps> = (props) => {
         return classes.join(' ');
     });
 
-    props.componentClasses = () => modalClasses();
     const stealMouseEvents = (e: Event) => {
         e.stopPropagation();
         e.preventDefault();
@@ -91,7 +90,7 @@ const Modal: ParentComponent<ModalProps> = (props) => {
             <Portal>
                 <div
                     ref={element}
-                    use:baseComponent={props}
+                    use:baseComponent={{ props, classes: modalClasses }}
                     use:navigationActions={{anchor: props.anchor, ...props.onAction }}>
                     <Show when={isOpen()}>
                         {OverlayToken?.() && (

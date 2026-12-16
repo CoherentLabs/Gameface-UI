@@ -31,8 +31,6 @@ const CarouselItems: ParentComponent<CarouselItemsProps> = (props) => {
         return classes.join(' ');
     })
 
-    props.componentClasses = () => styles['carousel-items'];
-
     const ItemsTokens = useTokens(Item, props.children);
 
     createEffect(() => {
@@ -41,7 +39,7 @@ const CarouselItems: ParentComponent<CarouselItemsProps> = (props) => {
 
     return (
         <div ref={carouselContext.setItemsWrapper}
-            use:baseComponent={props}
+            use:baseComponent={{ props, classes: styles['carousel-items'] }}
         >
             <div
                 ref={carouselContext.setItemsContainer}

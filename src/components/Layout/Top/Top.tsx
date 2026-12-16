@@ -7,7 +7,7 @@ const Top: ParentComponent<LayoutSectionProps> = (props) => {
     return <LayoutBase 
         {...props} 
         componentClasses={styles.top} 
-        componentStyles={{'flex-basis': props.basis ? `${props.basis}%` : ""}} />
+        componentStyles={() => ({'flex-basis': props.basis ? `${props.basis}%` : ""})} />
 }
 
 export default Top;

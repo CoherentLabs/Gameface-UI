@@ -20,12 +20,10 @@ const ProgressBar: ParentComponent<ProgressProps> = (props) => {
         return classes.join(' ');
     });
 
-    props.componentClasses = styles.bar;
-
     return (
         <div
             ref={props.ref as HTMLDivElement}
-            use:baseComponent={props}
+            use:baseComponent={{ props, classes: styles.bar }}
         >
             <div
                 ref={fillElement}

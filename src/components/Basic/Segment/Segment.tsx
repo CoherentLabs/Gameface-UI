@@ -127,8 +127,6 @@ const Segment: ParentComponent<SegmentProps> = (props) => {
         return classes.join(' ');
     });
 
-    props.componentClasses = () => segmentClasses();
-
     onMount(() => {
         if (!props.ref || !element) return;
 
@@ -152,7 +150,7 @@ const Segment: ParentComponent<SegmentProps> = (props) => {
     return (
         <SegmentContext.Provider value={{ selected, selectOption, registerOption, unregisterOption, firstRender }}>
             <div ref={element}
-                use:baseComponent={props}
+                use:baseComponent={{ props, classes: segmentClasses }}
                 use:navigationActions={mergeNavigationActions(props, defaultActions)}
             >
                 <SegmentButtons parentChildren={props.children} />

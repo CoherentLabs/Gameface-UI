@@ -35,8 +35,6 @@ export interface ComponentBaseProps extends ParentProps, AttrProps, Omit<Events,
 }
 
 export interface ComponentProps<T extends Record<string, any> = {}> extends ComponentBaseProps {
-    componentStyles?: JSX.CSSProperties | (() => JSX.CSSProperties),
-    componentClasses?: string | (() => string)
     ref?: unknown | ((ref: BaseComponentRef & T) => void);
     refObject?: T;
 }

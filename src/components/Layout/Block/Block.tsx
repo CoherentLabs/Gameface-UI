@@ -8,10 +8,10 @@ interface BlockProps extends ComponentBaseProps {
 }
 
 const Block: ParentComponent<BlockProps> = (props) => {
-    return <LayoutBase {...props} componentStyles={{
+    return <LayoutBase {...props} componentStyles={() => ({
         width: props.width ?? undefined,
         height: props.height ?? undefined
-    }}/>
+    })}/>
 }
 
 export default Block;

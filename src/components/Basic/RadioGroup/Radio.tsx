@@ -48,8 +48,6 @@ const Radio: ParentComponent<RadioProps> = (props) => {
     });
 
 
-    props.componentClasses = () => checkboxClasses();
-
     const changeOption = (newOption: string) => {
         if (props.disabled) return;
 
@@ -85,7 +83,7 @@ const Radio: ParentComponent<RadioProps> = (props) => {
     return (
         <RadioContext.Provider value={{ selected, changeOption, radioOptions }}>
             <div ref={element}
-                use:baseComponent={props}
+                use:baseComponent={{ props, classes: checkboxClasses }}
                 use:navigationActions={mergeNavigationActions(props, defaultActions)}>
                 <RadioButtons parentChildren={props.children} />
             </div>

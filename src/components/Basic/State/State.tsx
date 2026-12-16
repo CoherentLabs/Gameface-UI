@@ -92,7 +92,7 @@ const State: ParentComponent<StateProps> = (props) => {
     });
 
     return <div ref={element!}
-        use:baseComponent={props}
+        use:baseComponent={{ props }}
     ></div>
 }
 

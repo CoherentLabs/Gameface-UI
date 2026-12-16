@@ -148,8 +148,6 @@ const TrackersItem: ParentComponent<{ token: TrackerItemTokenProps }> = (props) 
     const ctx = useContext(TrackersContext);
     let el!: HTMLDivElement;
 
-    props.token.componentClasses = styles['trackers-item'];
-
     onMount(() => {
         if (import.meta.env.DEV && (props.token.style as { transform?: unknown } | undefined)?.transform && !warnedOwnTransform.has(el)) {
             warnedOwnTransform.add(el);
@@ -217,7 +215,7 @@ const TrackersItem: ParentComponent<{ token: TrackerItemTokenProps }> = (props) 
     onCleanup(() => ctx?.unregisterItem(props.token.id));
 
     return (
-        <div ref={el} use:baseComponent={props.token}>
+        <div ref={el} use:baseComponent={{ props: props.token, classes: styles['trackers-item'] }}>
             {props.token.children}
         </div>
     );
@@ -274,10 +272,8 @@ const Trackers: ParentComponent<TrackersProps> = (props) => {
         }
     });
 
-    props.componentClasses = styles.trackers;
-
     return (
-        <div use:baseComponent={props}>
+        <div use:baseComponent={{ props, classes: styles.trackers }}>
             <TrackersContext.Provider value={{ registerItem, unregisterItem }}>
                 <For each={itemTokens() ?? []}>
                     {(token) => <TrackersItem token={token} />}

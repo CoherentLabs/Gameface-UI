@@ -45,8 +45,6 @@ export const RadioButton: ParentComponent<{ button: RadioButtonProps }> = (props
         return classes.join(' ');
     });
 
-    props.button.componentClasses = () => buttonClasses();
-
     const handleClick = (e?: MouseEvent) => {
         if (props.button.disabled) return;
 
@@ -61,7 +59,7 @@ export const RadioButton: ParentComponent<{ button: RadioButtonProps }> = (props
     return (
         <div
             ref={props.button.ref as HTMLDivElement}
-            use:baseComponent={props.button}
+            use:baseComponent={{ props: props.button, classes: buttonClasses }}
             onclick={handleClick}>
 
             <Show when={LabelToken?.()?.before}>

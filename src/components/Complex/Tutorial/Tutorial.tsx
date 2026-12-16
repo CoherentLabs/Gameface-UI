@@ -240,7 +240,7 @@ function Tutorial<T extends Record<string, any> = {}>(props: TutorialProps<T>): 
             <Portal>
                 <div
                     ref={element}
-                    use:baseComponent={props}
+                    use:baseComponent={{ props }}
                     use:navigationActions={{
                         anchor: props.anchor,
                         ...props.onAction,

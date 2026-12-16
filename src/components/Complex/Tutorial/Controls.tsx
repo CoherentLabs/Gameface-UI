@@ -25,7 +25,7 @@ const Controls = (props: ControlsProps) => {
     return (
         <div
             ref={props.ref as HTMLDivElement}
-            use:baseComponent={props}
+            use:baseComponent={{ props }}
             onclick={clickHanlder}>
             {props.children}
         </div>
