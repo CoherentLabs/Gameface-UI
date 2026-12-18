@@ -224,9 +224,34 @@ export function navigationActions(el: HTMLElement, accessor: Accessor<Navigation
     });
 }
 
+/** Registers an element under its editor ids with the nearest motion (see `setMotionElementHook`). */
+export type MotionElementHook = (el: HTMLElement, id: string | undefined, iid: string | undefined) => void;
+
+let motionElementHook: MotionElementHook | undefined;
+
+/**
+ * Set by `Utility/Motion` when the first motion is created, so BaseComponent doesn't import Motion
+ * and components don't depend on it. Until then elements are not registered: no motion could use them.
+ */
+export function setMotionElementHook(hook: MotionElementHook) {
+    motionElementHook = hook;
+}
+
+/**
+ * Lets the nearest motion find the element by its editor id (`attr:data-gf-id` / `attr:data-gf-iid`)
+ * without querying the DOM, and releases it from that motion when it unmounts. Does nothing when no
+ * motion exists or the element has no id.
+ */
+function registerWithMotion(el: Element, attrs: AttrProps | null | undefined) {
+    if (!motionElementHook || !attrs) return;
+    const a = attrs as Record<string, unknown>;
+    motionElementHook(el as HTMLElement, a["attr:data-gf-id"] as string | undefined, a["attr:data-gf-iid"] as string | undefined);
+}
+
 /** Sets the `attr:*` props of a slot token on the element the slot renders. */
 export function forwardAttrs(el: Element, accessor: Accessor<AttrProps | null | undefined>) {
     handleAttrs(el, accessor);
+    registerWithMotion(el, accessor());
 }
 
 function baseComponent(el: Element, accessor: () => BaseComponentOptions) {
@@ -238,6 +263,7 @@ function baseComponent(el: Element, accessor: () => BaseComponentOptions) {
 
     const cleanupEvents = handleEvents(el, props);
     onCleanup(() => cleanupEvents());
+    registerWithMotion(el, props);
 }
 
 export default baseComponent;

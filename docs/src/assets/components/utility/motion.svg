@@ -1,0 +1,24 @@
+<svg width="100%" height="100%" viewBox="0 0 257 150" fill="none"
+    xmlns="http://www.w3.org/2000/svg">
+    <text x="128.5" y="31" text-anchor="middle" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="28" font-weight="700" fill="var(--sl-color-accent)">Motion</text>
+    <rect x="1" y="40" width="255" height="109" rx="16" stroke="var(--sl-color-accent)" stroke-width="2"/>
+    <!-- an element sliding in: two faded copies trail behind it -->
+    <rect x="22" y="58" width="34" height="34" rx="4" fill="var(--sl-color-accent)" fill-opacity="0.15"/>
+    <rect x="62" y="58" width="34" height="34" rx="4" fill="var(--sl-color-accent)" fill-opacity="0.35"/>
+    <rect x="102" y="58" width="34" height="34" rx="4" fill="var(--sl-color-accent)" fill-opacity="0.6"/>
+    <rect x="142.75" y="58.75" width="32.5" height="32.5" rx="3.25" fill="#BEBEBE" stroke="var(--sl-color-accent-high)" stroke-width="1.5"/>
+    <path d="M26 100H170" stroke="var(--sl-color-accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <path d="M165 96L170 100L165 104" stroke="var(--sl-color-accent)" stroke-width="1.5"/>
+    <!-- the easing curve -->
+    <rect x="190.75" y="54.75" width="50.5" height="50.5" rx="3.25" stroke="var(--sl-color-accent)" stroke-width="1.5" stroke-opacity="0.5"/>
+    <path d="M195 101C210 101 212 59 237 59" stroke="var(--sl-color-accent)" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="195" cy="101" r="2.5" fill="var(--sl-color-accent)"/>
+    <circle cx="237" cy="59" r="2.5" fill="var(--sl-color-accent)"/>
+    <!-- the timeline: a track with keyframes and the playhead -->
+    <rect x="22" y="119" width="219" height="14" rx="3" fill="#D9D9D9" fill-opacity="0.59"/>
+    <path d="M40 120.5L45.5 126L40 131.5L34.5 126Z" fill="var(--sl-color-accent)"/>
+    <path d="M110 120.5L115.5 126L110 131.5L104.5 126Z" fill="var(--sl-color-accent)"/>
+    <path d="M200 120.5L205.5 126L200 131.5L194.5 126Z" fill="var(--sl-color-accent)"/>
+    <path d="M150 113V139" stroke="var(--sl-color-accent-high)" stroke-width="2"/>
+    <path d="M146 113H154L150 117Z" fill="var(--sl-color-accent-high)"/>
+</svg>

@@ -1,0 +1,348 @@
+---
+title: Motion
+---
+import CodePreviewGFUI from '@docs-components/CodePreviewGFUI/CodePreviewGFUI.astro';
+
+`Motion` utility animates Gameface UI screens and components with [gameface-motion](https://frontend-tools.coherent-labs.com/gameface-motion/getting-started/), which plays animations stored as JSON (an animation library plus each screen's motion data) through a CSS Typed OM write layer. On top of it, `Motion` adds:
+
+- The `Motion` component is the root element of a screen or component that has animations. It creates the motion, gives it to everything inside it, and destroys it when it unmounts.
+- `useMotion` returns that motion from any component inside it.
+- `MotionShow` component is a `<Show>` that keeps its children mounted until their exit animation has finished.
+- `MotionItem` plays the show and hide animations of [Spawner](/components/utility/spawner/) items and toasts.
+- The `gf-visible` and `gf-shown` data bindings work like `data-bind-if`, but play the element's hide animation before hiding it.
+
+Elements are matched to their animations by id: `attr:data-gf-id` on GFUI components, or `data-gf-id` on native elements registered with [`motionTarget`](#native-elements).
+
+## Installation
+
+```bash
+npx gameface-cli add Motion
+```
+
+It also installs the `gameface-motion` package that `Motion` depends on.
+
+## Usage
+
+A screen wraps its markup in `Motion`, with the animation library and its motion data, then plays slots, triggers and timelines on its elements by id.
+
+### Showing and hiding a panel
+
+`MotionShow` mounts the panel and plays its `show` slot. When `when` turns false, it plays the `hide` slot and only then unmounts the panel. Click the button again while the panel slides out and the slide is reversed from where it is.
+
+export const panelCss = `.motion-screen {
+    flex-direction: column;
+    align-items: center;
+    height: 200px;
+}
+
+.motion-panel {
+    width: 240px;
+    margin-top: 12px;
+    padding: 16px;
+    color: white;
+    font-size: 18px;
+    background-color: #343a4d;
+    border-radius: 6px;
+}`;
+
+<CodePreviewGFUI height={240} css={panelCss}>
+```tsx
+import { createSignal } from 'solid-js';
+import Block from '@components/Layout/Block/Block';
+import { Motion, MotionShow } from '@components/Utility/Motion/Motion';
+
+// Usually src/assets/animations.json, written by the editor
+const library = {
+    schemaVersion: 1,
+    animations: {
+        'slide-in': {
+            duration: 350,
+            ease: 'outBack(1.7)',
+            tracks: {
+                y: [{ at: 0, to: '30px' }, { at: 350, to: '0px' }],
+                opacity: [{ at: 0, to: 0 }, { at: 350, to: 1 }],
+            },
+        },
+        'slide-out': {
+            duration: 250,
+            ease: 'inQuad',
+            tracks: {
+                y: [{ at: 0, to: '0px' }, { at: 250, to: '30px' }],
+                opacity: [{ at: 0, from: 'current' }, { at: 250, to: 0 }],
+            },
+        },
+    },
+};
+
+// Usually <Name>.motion.json next to the screen
+const data = {
+    schemaVersion: 1,
+    elements: {
+        panel: { show: ['slide-in'], hide: ['slide-out'] },
+    },
+};
+
+const App = () => {
+    const [open, setOpen] = createSignal(false);
+
+    return (
+        <Motion data={data} library={library} class="motion-screen">
+            <button onClick={() => setOpen(!open())}>{open() ? 'Close' : 'Open'} inventory</button>
+            <MotionShow when={open()}>
+                <Block attr:data-gf-id="panel" class="motion-panel">Inventory</Block>
+            </MotionShow>
+        </Motion>
+    );
+};
+```
+</CodePreviewGFUI>
+
+### Triggers and timelines
+
+A custom trigger plays the animations an element has under that name. A timeline plays several animations on several elements as one sequence. Here "Pop" triggers the badge's `pop` animation, and "Unlock" plays a timeline that pops the badge and then drops the stars in one after another (`stagger`). Both return a promise that resolves when the animation ends.
+
+export const rewardCss = `.reward {
+    flex-direction: column;
+    align-items: center;
+    height: 220px;
+}
+
+.reward-buttons {
+    flex-direction: row;
+}
+
+.reward-badge {
+    margin-top: 24px;
+    padding: 12px 24px;
+    color: white;
+    font-size: 20px;
+    background-color: #c58a1b;
+    border-radius: 24px;
+}
+
+.reward-stars {
+    flex-direction: row;
+    margin-top: 16px;
+}
+
+.reward-star {
+    width: 28px;
+    height: 28px;
+    margin: 0 6px;
+    background-color: #f2c94c;
+    border-radius: 14px;
+}`;
+
+<CodePreviewGFUI height={260} css={rewardCss}>
+```tsx
+import Block from '@components/Layout/Block/Block';
+import { Motion, type MotionRef } from '@components/Utility/Motion/Motion';
+
+const library = {
+    schemaVersion: 1,
+    animations: {
+        'pop': {
+            duration: 300,
+            tracks: { scale: [{ at: 0, to: 1 }, { at: 120, to: 1.25 }, { at: 300, to: 1, ease: 'outBack(2)' }] },
+        },
+        'drop-in': {
+            duration: 400,
+            ease: 'outBounce',
+            tracks: {
+                y: [{ at: 0, to: '-40px' }, { at: 400, to: '0px' }],
+                opacity: [{ at: 0, to: 0 }, { at: 150, to: 1 }],
+            },
+        },
+    },
+};
+
+const data = {
+    schemaVersion: 1,
+    elements: {
+        badge: { custom: { pop: ['pop'] }, timeline: ['pop'] },
+        stars: { timeline: ['drop-in'] },
+    },
+    timelines: {
+        unlock: {
+            tracks: [
+                { target: 'badge', clips: [{ id: 'c1', animation: 'pop', start: 0 }] },
+                // stagger plays the clip on the element's children, 120 ms apart
+                { target: 'stars', clips: [{ id: 'c2', animation: 'drop-in', start: 200, hold: 'before', stagger: { each: 120, from: 'first' } }] },
+            ],
+        },
+    },
+};
+
+const App = () => {
+    let motion!: MotionRef;
+
+    return (
+        <Motion data={data} library={library} ref={motion} class="reward">
+            <Block class="reward-buttons">
+                <button onClick={() => motion.trigger('pop', 'badge')}>Pop</button>
+                <button onClick={() => motion.timeline('unlock').play()}>Unlock</button>
+            </Block>
+            <Block attr:data-gf-id="badge" class="reward-badge">Achievement</Block>
+            <Block attr:data-gf-id="stars" class="reward-stars">
+                <Block class="reward-star" />
+                <Block class="reward-star" />
+                <Block class="reward-star" />
+            </Block>
+        </Motion>
+    );
+};
+```
+</CodePreviewGFUI>
+
+## Motion component
+
+Use `Motion` as the root element of every screen or component that has animations, in place of its root `Block`:
+
+```tsx
+import { Motion, type MotionRef } from '@components/Utility/Motion/Motion';
+import Block from '@components/Layout/Block/Block';
+import library from '@assets/animations.json';
+import motionData from './Pause.motion.json';
+
+const Pause = () => {
+    let motion!: MotionRef;
+
+    return (
+        <Motion data={motionData} library={library} ref={motion} attr:data-gf-id="pause">
+            <Block attr:data-gf-id="badge" click={() => motion.trigger('pop', 'badge')}>New</Block>
+        </Motion>
+    );
+};
+```
+
+`ref` gives you the gameface-motion instance (type `MotionRef`), with the same methods ([`play`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/play/), [`show`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/show/), [`hide`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/hide/), [`trigger`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/trigger/), [`timeline`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/timeline/), [`seek`](https://frontend-tools.coherent-labs.com/gameface-motion/api/motion/seek/)…). Every method that plays something returns a `Promise<boolean>`: `true` when the animation ran to its end, `false` when something interrupted it. Components inside the root get the same instance with [`useMotion`](#usemotion).
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `data` | `MotionData` | | The screen's motion data: slots, states, timelines. Usually `<Name>.motion.json`. |
+| `library` | `Library` | | The animation library. Usually `src/assets/animations.json`. |
+| `resolve` | `(id, root) => HTMLElement[]` | registered elements | Looks up the elements of an id yourself. |
+| `props` | `() => Record<string, SlotEntry>` | | Values of animation props, as in gameface-motion. |
+| `ref` | `MotionRef \| (motion: MotionRef) => void` | | Gets the motion. |
+| `class`, `style`, `attr:*`, events | | | Set on the root element, as on `Block`. |
+
+`data`, `library`, `resolve` and `props` are the options of gameface-motion's [createMotion](https://frontend-tools.coherent-labs.com/gameface-motion/api/create-motion/), which `Motion` calls with its own element as the root. They are read once, when the root is created.
+
+On top of the package, `Motion`:
+
+- calls `destroy()` on the motion when it unmounts;
+- gives the motion to everything inside it, portal content included (a `Modal`'s, for example). A component inside that has its own `Motion` gets its own motion for everything rendered inside it, including content the screen passes into it as children: an element with `attr:data-gf-id` passed into such a component belongs to the component's motion, not the screen's. The rest of the screen, before or after the component, keeps the screen's motion;
+- finds the elements of an id without querying the DOM. GFUI components with `attr:data-gf-id` register with the nearest `Motion` when they mount and leave it when they unmount, so a lookup is a map read. A component instance's root (`attr:data-gf-iid`) also registers with the `Motion`s around it, so the screen that places the instance can animate it;
+- releases an element from the motion when it unmounts, so a timeline playing on it stops animating it and plays on for the rest.
+
+### Native elements
+
+Native elements don't register on their own. Pass `motionTarget` as their ref:
+
+```tsx
+import { motionTarget } from '@components/Utility/Motion/Motion';
+
+<div ref={motionTarget} data-gf-id="glow" />
+```
+
+Elements you pass directly to a method (`motion.play(el, 'pulse')`, `motion.show(el)`) need no registration.
+
+## useMotion
+
+```tsx
+import { useMotion } from '@components/Utility/Motion/Motion';
+
+const ResumeButton = () => {
+    const motion = useMotion();
+    return <Button attr:data-gf-id="resume" click={() => motion?.trigger('pressed', 'resume')}>Resume</Button>;
+};
+```
+
+Returns the motion of the nearest `Motion` around the component, or `undefined` when there is none. Call it in the component body.
+
+## MotionShow
+
+```tsx
+import { MotionShow } from '@components/Utility/Motion/Motion';
+
+<MotionShow when={open()}>
+    <Block attr:data-gf-id="panel">…</Block>
+</MotionShow>
+```
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `when` | `boolean` | | Mounts the children while true. |
+| `motion` | `MotionRef` | nearest `Motion`'s | The motion to play through. |
+| `appear` | `boolean` | `false` | Plays the enter animation when the children mount together with `MotionShow`. Off by default, because when a screen opens only the screen's own intro plays. |
+
+- When `when` turns true, the children mount and play their `create` slot, or `show` when they have no `create` slot, then their `loop` slot.
+- When `when` turns false, the children play their `destroy` slot (or `hide`) and are unmounted when it ends, also when something else stops it or takes the element over.
+- When `when` turns true again before that, the exit is reversed from where it is and the children stay mounted.
+- Children that are already hidden (`display: none` or `visibility: hidden` set by `motion.hide` or `gf-visible`) are unmounted at once.
+
+## MotionItem
+
+A [Spawner](/components/utility/spawner/) item or a [toast](/components/feedback/toast/) is added and removed by its container, so there is no `when` for `MotionShow`. Wrap the template's content in `MotionItem` instead and pass it the item's hooks:
+
+```tsx
+import { MotionItem } from '@components/Utility/Motion/Motion';
+import Spawner, { useSpawnerItem } from '@components/Utility/Spawner/Spawner';
+
+<Spawner ref={feed} max={5} pool={5}>
+    {(data) => (
+        <MotionItem item={useSpawnerItem()}>
+            <Block attr:data-gf-id="feed-entry">{data.text}</Block>
+        </MotionItem>
+    )}
+</Spawner>
+```
+
+In a toast's body, pass `useToastItem()`:
+
+```tsx
+import { useToastItem } from '@components/Feedback/Toast/toast';
+
+createToast({
+    position: 'top-right',
+    timeout: 3000,
+    body: () => (
+        <MotionItem item={useToastItem()}>
+            <Block attr:data-gf-id="toast">Saved</Block>
+        </MotionItem>
+    ),
+});
+```
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `item` | `MotionItemHooks` | | The item's hooks: `useSpawnerItem()` in a Spawner template, `useToastItem()` in a toast body. |
+| `motion` | `MotionRef` | nearest `Motion`'s | The motion to play through. |
+
+- When the item is shown, its children play their `show` slot. A Spawner item plays it again every time its pooled element is reused, starting from a clean element, not from where its last hide left it.
+- Before the item is removed, the children play their `hide` slot. The container waits for it, up to its `hideTimeout`.
+- Children that are already hidden by `motion.hide`, `gf-visible` or `gf-shown` play nothing when the item hides.
+
+## The gf-visible and gf-shown bindings
+
+```tsx
+<Block attr:data-gf-id="shield" attr:data-bind-gf-visible="{{PlayerModel.hasShield}}" />
+```
+
+Works like `data-bind-if`, but when the value turns false the element plays its `hide` slot and only then is hidden. When it turns true, the element is shown and plays its `show` slot. If the value flips back while the element is hiding, the hide is reversed. If something else stops the hide, the element is still hidden. The first value is applied without an animation.
+
+`gf-visible` hides the element with `display: none`, so it takes no space. To keep its space, use `gf-shown` instead: it hides the element with `visibility: hidden`.
+
+```tsx
+<Block attr:data-gf-id="ammo" attr:data-bind-gf-shown="{{PlayerModel.hasAmmo}}" />
+```
+
+The slots come from the motion of the screen or component that contains the element. On a component instance's root (`attr:data-gf-iid`), they come from the screen that places the instance. Without a motion, the binding hides and shows the element at once. `Motion` registers both bindings with the engine. If you bind them before any `Motion` exists, call `registerVisibleBinding()` yourself.
+
+:::caution
+Custom bindings run in JavaScript on every model update, which costs more than the native `data-bind-if`. Use `gf-visible` and `gf-shown` only on elements that have a hide animation.
+:::
+
+## motionOfElement
+
+`motionOfElement(el)` returns the motion of the screen or component that contains `el`: the motion the element registered with, or else the nearest `Motion` above it, following portal containers (`data-gf-owner`) to the document that owns them. Use it in code outside Solid, such as your own binding handlers.

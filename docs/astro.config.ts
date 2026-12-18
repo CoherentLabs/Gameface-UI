@@ -103,6 +103,7 @@ export default defineConfig({
         { find: '@solid-primitives/jsx-tokenizer', replacement: resolveDocsDep('@solid-primitives/jsx-tokenizer') },
         { find: 'd3-array', replacement: resolveDocsDep('d3-array') },
         { find: 'd3-shape', replacement: resolveDocsDep('d3-shape') },
+        { find: 'gameface-motion', replacement: resolveDocsDep('gameface-motion') },
       ],
     },
     css: {
