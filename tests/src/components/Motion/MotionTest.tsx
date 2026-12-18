@@ -4,7 +4,7 @@ import Block from '@components/Layout/Block/Block';
 import Spawner, { useSpawnerItem } from '@components/Utility/Spawner/Spawner';
 import type { SpawnerRef } from '@components/Utility/Spawner/Spawner';
 import useToast, { useToastItem } from '@components/Feedback/Toast/toast';
-import { Motion, MotionItem, motionTarget, MotionShow, useMotion } from '@components/Utility/Motion/Motion';
+import { Motion, MotionItem, motionOfElement, motionTarget, MotionShow, registerVisibleBinding, useMotion } from '@components/Utility/Motion/Motion';
 import type { MotionRef } from '@components/Utility/Motion/Motion';
 
 // Keep in sync with tests/specs/motion.spec.js
@@ -27,6 +27,7 @@ const data = {
         inst: { custom: { ping: ['nudge'] } },
         shield: { show: ['fade-in'], hide: ['fade-out'] },
         'toast-card': { show: ['fade-in'], hide: ['fade-out'] },
+        'card-1': { hide: ['fade-out'] },
     },
 };
 
@@ -41,11 +42,11 @@ const frames = (n: number) =>
 function spy(motion: MotionRef) {
     const calls: string[] = [];
     const released: string[] = [];
-    const slot = motion.slot;
+    const playSlot = motion.playSlot;
     const release = motion.release;
-    motion.slot = (el, name) => {
+    motion.playSlot = (el, name) => {
         calls.push(`${el.getAttribute('data-gf-id')}:${name}`);
-        return slot(el, name);
+        return playSlot(el, name);
     };
     motion.release = (el) => {
         released.push(el.getAttribute('data-gf-id') ?? '(no id)');
@@ -63,6 +64,20 @@ const Screen: ParentComponent<{ onReady: (motion: MotionRef, log: ReturnType<typ
 
 const isIn = (host: HTMLElement, id: string) => !!host.querySelector(`[data-gf-id="${id}"]`);
 const opacityOf = (el: Element | null | undefined) => (el as HTMLElement | null)?.style.opacity ?? null;
+
+/** The model the gf-visible scenarios bind to (`MotionTestModel.visible`, true at first) and a setter for it; undefined outside Gameface. */
+function visibleModel(): ((visible: boolean) => void) | undefined {
+    const engine = (window as any).engine;
+    if (!engine?.createJSModel) return undefined;
+    const w = window as any;
+    if (w.MotionTestModel) w.MotionTestModel.visible = true;
+    else engine.createJSModel('MotionTestModel', { visible: true });
+    return (visible: boolean) => {
+        w.MotionTestModel.visible = visible;
+        engine.updateWholeModel(w.MotionTestModel);
+        engine.synchronizeModels();
+    };
+}
 
 /**
  * Each scenario mounts into `host`, runs to the end and returns its result, which the page writes
@@ -391,7 +406,7 @@ const scenarios: Record<string, (host: HTMLElement) => Promise<object>> = {
         const dispose = render(() => (
             <Screen onReady={() => {}}>
                 <div data-gf-id="shield" data-bind-gf-visible="{{MotionTestModel.visible}}">Shield</div>
-                <div data-gf-id="shield" data-gf-visibility="hidden" data-bind-gf-visible="{{MotionTestModel.visible}}">Keeps space</div>
+                <div data-gf-id="shield" data-bind-gf-shown="{{MotionTestModel.visible}}">Keeps space</div>
             </Screen>
         ), host);
         await frames(2);
@@ -418,6 +433,148 @@ const scenarios: Record<string, (host: HTMLElement) => Promise<object>> = {
 
         dispose();
         return { initial, hiding, hidden, shown };
+    },
+
+    /** An interrupted hide still ends hidden, for gf-visible and gf-shown */
+    'visible-interrupted': async (host) => {
+        const sync = visibleModel();
+        if (!sync) return { skipped: true };
+        let motion!: MotionRef;
+        const dispose = render(() => (
+            <Screen onReady={(m) => (motion = m)}>
+                <div data-gf-id="shield" data-bind-gf-visible="{{MotionTestModel.visible}}">Collapses</div>
+                <div data-gf-id="shield" data-bind-gf-shown="{{MotionTestModel.visible}}">Keeps space</div>
+            </Screen>
+        ), host);
+        await frames(2);
+        sync(true);
+        await frames(2);
+        const [collapses, keeper] = Array.from(host.querySelectorAll<HTMLElement>('[data-gf-id="shield"]'));
+        sync(false);
+        await wait(DURATION / 3);
+        const hiding = { display: collapses.style.display, visibility: keeper.style.visibility, opacity: opacityOf(collapses) };
+        motion.stop(collapses);
+        motion.stop(keeper);
+        await wait(DURATION + 200);
+        const result = { hiding, display: collapses.style.display, visibility: keeper.style.visibility };
+        dispose();
+        return result;
+    },
+
+    /** gf-visible on a component instance root plays the placing screen's slots, not the component's own */
+    'visible-instance': async (host) => {
+        const sync = visibleModel();
+        if (!sync) return { skipped: true };
+        const cardData = { schemaVersion: 1, elements: { card: { hide: ['nudge'] } } };
+        const dispose = render(() => (
+            <Screen onReady={() => {}}>
+                <Motion data={cardData} library={library} attr:data-gf-id="card" attr:data-gf-iid="card-1" attr:data-bind-gf-visible="{{MotionTestModel.visible}}">
+                    Card
+                </Motion>
+            </Screen>
+        ), host);
+        await frames(2);
+        sync(true);
+        await frames(2);
+        const card = host.querySelector<HTMLElement>('[data-gf-iid="card-1"]')!;
+        sync(false);
+        await wait(DURATION / 3);
+        const midway = { opacity: opacityOf(card), transform: card.style.transform };
+        await wait(DURATION + 200);
+        const result = { midway, display: card.style.display };
+        dispose();
+        return result;
+    },
+
+    /** Portal content finds its screen's motion through data-gf-owner */
+    'portal-owner': async (host) => {
+        let motion!: MotionRef;
+        let portaled!: HTMLDivElement;
+        const dispose = render(() => (
+            <>
+                <Motion data={data} library={library} attr:data-gf-id="menu" ref={(m: MotionRef) => (motion = m)}>Menu</Motion>
+                <div data-gf-owner="menu"><div ref={portaled}>Portaled</div></div>
+            </>
+        ), host);
+        await frames(2);
+        const result = {
+            rootHasId: !!host.querySelector('[data-gf-id="menu"]'),
+            found: motionOfElement(portaled) === motion,
+        };
+        dispose();
+        return result;
+    },
+
+    /** gf-visible reverses the hide when the field turns true again before it ends */
+    'visible-reverse': async (host) => {
+        const sync = visibleModel();
+        if (!sync) return { skipped: true };
+        const dispose = render(() => (
+            <Screen onReady={() => {}}>
+                <div data-gf-id="shield" data-bind-gf-visible="{{MotionTestModel.visible}}">Shield</div>
+            </Screen>
+        ), host);
+        await frames(2);
+        sync(true);
+        await frames(2);
+        const shield = host.querySelector<HTMLElement>('[data-gf-id="shield"]')!;
+        // Samples kept outside the element: it is never removed, but the state is read only from here.
+        const displays: string[] = [];
+        let sampling = true;
+        const sample = () => {
+            displays.push(shield.style.display);
+            if (sampling) requestAnimationFrame(sample);
+        };
+        sample();
+        sync(false);
+        await wait(DURATION / 2);
+        const atFlip = Number(opacityOf(shield));
+        sync(true);
+        await wait(DURATION + 200);
+        sampling = false;
+        const result = { atFlip, end: Number(opacityOf(shield) || 1), everHidden: displays.includes('none'), samples: displays.length };
+        dispose();
+        return result;
+    },
+
+    /** gf-visible on a GFUI component, written through attr: as the editor does */
+    'visible-gfui': async (host) => {
+        const sync = visibleModel();
+        if (!sync) return { skipped: true };
+        const dispose = render(() => (
+            <Screen onReady={() => {}}>
+                <Block attr:data-gf-id="shield" attr:data-bind-gf-visible="{{MotionTestModel.visible}}">Shield</Block>
+            </Screen>
+        ), host);
+        await frames(2);
+        sync(true);
+        await frames(2);
+        const shield = host.querySelector<HTMLElement>('[data-gf-id="shield"]')!;
+        sync(false);
+        await wait(DURATION / 3);
+        const hiding = { display: shield.style.display, opacity: opacityOf(shield) };
+        await wait(DURATION + 200);
+        const result = { hiding, display: shield.style.display };
+        dispose();
+        return result;
+    },
+
+    /** gf-visible outside any Motion switches at once */
+    'visible-no-motion': async (host) => {
+        const sync = visibleModel();
+        if (!sync) return { skipped: true };
+        registerVisibleBinding();
+        const dispose = render(() => <div data-gf-id="shield" data-bind-gf-visible="{{MotionTestModel.visible}}">Shield</div>, host);
+        await frames(2);
+        sync(true);
+        await frames(2);
+        const shield = host.querySelector<HTMLElement>('[data-gf-id="shield"]')!;
+        const before = shield.style.display;
+        sync(false);
+        await frames(2);
+        const result = { before, after: shield.style.display };
+        dispose();
+        return result;
     },
 };
 

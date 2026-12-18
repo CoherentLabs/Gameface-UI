@@ -3,24 +3,23 @@ title: Motion
 ---
 import CodePreviewGFUI from '@docs-components/CodePreviewGFUI/CodePreviewGFUI.astro';
 
-`Motion` utility connects [gameface-motion](https://frontend-tools.coherent-labs.com/gameface-motion/getting-started/) to Solid. `gameface-motion` plays animations stored as JSON (an animation library plus each screen's motion data) through a CSS Typed OM write layer. `Motion` adds what a Solid screen needs on top of it:
+`Motion` utility animates Gameface UI screens and components with [gameface-motion](https://frontend-tools.coherent-labs.com/gameface-motion/getting-started/), which plays animations stored as JSON (an animation library plus each screen's motion data) through a CSS Typed OM write layer. On top of it, `Motion` adds:
 
 - The `Motion` component is the root element of a screen or component that has animations. It creates the motion, gives it to everything inside it, and destroys it when it unmounts.
 - `useMotion` returns that motion from any component inside it.
 - `MotionShow` component is a `<Show>` that keeps its children mounted until their exit animation has finished.
 - `MotionItem` plays the show and hide animations of [Spawner](/components/utility/spawner/) items and toasts.
-- The `gf-visible` data binding is a `data-bind-if` that plays the element's hide animation before hiding it.
+- The `gf-visible` and `gf-shown` data bindings work like `data-bind-if`, but play the element's hide animation before hiding it.
 
 Elements are matched to their animations by id: `attr:data-gf-id` on GFUI components, or `data-gf-id` on native elements registered with [`motionTarget`](#native-elements).
 
 ## Installation
 
-`Motion` depends on the `gameface-motion` package:
-
 ```bash
-npm i gameface-motion
 npx gameface-cli add Motion
 ```
+
+It also installs the `gameface-motion` package that `Motion` depends on.
 
 ## Usage
 
@@ -232,7 +231,7 @@ const Pause = () => {
 On top of the package, `Motion`:
 
 - calls `destroy()` on the motion when it unmounts;
-- gives the motion to everything inside it, portal content included (a `Modal`'s, for example). A component inside that has its own `Motion` gets its own motion, and only its content does: the rest of the screen, before or after it, keeps the screen's;
+- gives the motion to everything inside it, portal content included (a `Modal`'s, for example). A component inside that has its own `Motion` gets its own motion for everything rendered inside it, including content the screen passes into it as children: an element with `attr:data-gf-id` passed into such a component belongs to the component's motion, not the screen's. The rest of the screen, before or after the component, keeps the screen's motion;
 - finds the elements of an id without querying the DOM. GFUI components with `attr:data-gf-id` register with the nearest `Motion` when they mount and leave it when they unmount, so a lookup is a map read. A component instance's root (`attr:data-gf-iid`) also registers with the `Motion`s around it, so the screen that places the instance can animate it;
 - releases an element from the motion when it unmounts, so a timeline playing on it stops animating it and plays on for the rest.
 
@@ -322,26 +321,26 @@ createToast({
 
 - When the item is shown, its children play their `show` slot. A Spawner item plays it again every time its pooled element is reused, starting from a clean element, not from where its last hide left it.
 - Before the item is removed, the children play their `hide` slot. The container waits for it, up to its `hideTimeout`.
-- Children that are already hidden by `motion.hide` or `gf-visible` play nothing when the item hides.
+- Children that are already hidden by `motion.hide`, `gf-visible` or `gf-shown` play nothing when the item hides.
 
-## The gf-visible binding
+## The gf-visible and gf-shown bindings
 
 ```tsx
 <Block attr:data-gf-id="shield" attr:data-bind-gf-visible="{{PlayerModel.hasShield}}" />
 ```
 
-Works like `data-bind-if`, but when the value turns false the element plays its `hide` slot and only then is hidden. When it turns true, the element is shown and plays its `show` slot. If the value flips back while the element is hiding, the hide is reversed. The first value is applied without an animation.
+Works like `data-bind-if`, but when the value turns false the element plays its `hide` slot and only then is hidden. When it turns true, the element is shown and plays its `show` slot. If the value flips back while the element is hiding, the hide is reversed. If something else stops the hide, the element is still hidden. The first value is applied without an animation.
 
-By default the element is hidden with `display: none`, so it takes no space. To keep its space, add `data-gf-visibility="hidden"`: it is then hidden with `visibility: hidden`.
+`gf-visible` hides the element with `display: none`, so it takes no space. To keep its space, use `gf-shown` instead: it hides the element with `visibility: hidden`.
 
 ```tsx
-<Block attr:data-gf-id="ammo" attr:data-gf-visibility="hidden" attr:data-bind-gf-visible="{{PlayerModel.hasAmmo}}" />
+<Block attr:data-gf-id="ammo" attr:data-bind-gf-shown="{{PlayerModel.hasAmmo}}" />
 ```
 
-The slots come from the motion of the screen or component that contains the element. Without one, the binding hides and shows the element at once. `Motion` registers the binding with the engine. If you bind `gf-visible` before any `Motion` exists, call `registerVisibleBinding()` yourself.
+The slots come from the motion of the screen or component that contains the element. On a component instance's root (`attr:data-gf-iid`), they come from the screen that places the instance. Without a motion, the binding hides and shows the element at once. `Motion` registers both bindings with the engine. If you bind them before any `Motion` exists, call `registerVisibleBinding()` yourself.
 
 :::caution
-Custom bindings run in JavaScript on every model update, which costs more than the native `data-bind-if`. Use `gf-visible` only on elements that have a hide animation.
+Custom bindings run in JavaScript on every model update, which costs more than the native `data-bind-if`. Use `gf-visible` and `gf-shown` only on elements that have a hide animation.
 :::
 
 ## motionOfElement

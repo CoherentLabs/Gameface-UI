@@ -1,8 +1,7 @@
 {
   "name": "Motion",
   "version": "1.0.0",
-  "kind": "lib",
-  "description": "Solid bindings on gameface-motion: Motion (a screen or component root that provides its motion), useMotion, MotionShow (unmounts after the exit animation), MotionItem (Spawner items and toasts) and the gf-visible data binding",
+  "description": "Animates Gameface UI screens and components with gameface-motion: Motion (a screen or component root that provides its motion), useMotion, MotionShow (unmounts after the exit animation), MotionItem (Spawner items and toasts) and the gf-visible / gf-shown data bindings",
   "editor": {
     "hidden": true
   }

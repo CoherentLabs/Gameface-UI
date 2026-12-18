@@ -130,11 +130,15 @@ export function dispose(entry: MotionEntry) {
 /**
  * The motion of the screen or component that owns `el`: the motion it registered with, or else
  * the nearest `Motion` above it, following portal containers (`data-gf-owner`) to the
- * document that owns them. For code outside Solid, such as custom binding handlers.
+ * document that owns them. A component instance's root (`data-gf-iid`) belongs to the document
+ * that places it, so it gets the `Motion` around the component's own. For code outside Solid,
+ * such as custom binding handlers.
  */
 export function motionOfElement(el: Element | null): MotionRef | undefined {
     const registered = el ? elementMotions.get(el) : undefined;
-    if (registered && !registered.disposed) return registered.motion;
+    const isInstanceRoot = !!registered && registered.root === el && !!el?.hasAttribute('data-gf-iid');
+    const owner = isInstanceRoot ? registered.parent : registered;
+    if (owner && !owner.disposed) return owner.motion;
 
     for (let node = el; node; node = node.parentElement) {
         const entry = rootMotions.get(node);

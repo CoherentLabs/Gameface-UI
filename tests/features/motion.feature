@@ -92,10 +92,41 @@ Feature: Motion
     When the field turns true
     Then the element is displayed again
 
-  Scenario: gf-visible with data-gf-visibility="hidden" keeps the space
-    Given an element with data-gf-visibility="hidden" bound with data-bind-gf-visible to a model field that is true
+  Scenario: gf-shown keeps the space
+    Given an element bound with data-bind-gf-shown to a model field that is true
     When the field turns false
     Then the element stays visible while its hide slot plays
     And it gets visibility hidden, never display none, when the slot ends
     When the field turns true
     Then the element is visible again
+
+  Scenario: gf-visible still hides when its hide is interrupted
+    Given an element bound with data-bind-gf-visible to a model field that is true
+    When the field turns false and the hide is stopped before it ends
+    Then the element gets display none
+
+  Scenario: gf-visible on a component instance plays the placing screen's slots
+    Given a component with its own Motion placed in a screen, its root bound with data-bind-gf-visible
+    And the screen's motion data has a hide slot for the instance id
+    When the field turns false
+    Then the screen's hide plays on the instance root
+
+  Scenario: Portal content finds its screen's motion through data-gf-owner
+    Given a screen Motion with attr:data-gf-id and a native element portaled into a container whose data-gf-owner is that id
+    When the element's motion is looked up
+    Then it is the screen's motion
+
+  Scenario: gf-visible reverses the hide when the field turns true again
+    Given an element bound with data-bind-gf-visible to a model field that is true
+    When the field turns false and back to true before the hide ends
+    Then the hide reverses and the element is never hidden
+
+  Scenario: gf-visible works on a GFUI component through attr:
+    Given a Block with attr:data-bind-gf-visible bound to a model field that is true
+    When the field turns false
+    Then the Block plays its hide slot and gets display none when it ends
+
+  Scenario: gf-visible without a Motion switches at once
+    Given an element outside any Motion bound with data-bind-gf-visible to a model field that is true
+    When the field turns false
+    Then it gets display none at once

@@ -43,7 +43,7 @@ export function MotionItem(props: MotionItemProps): JSX.Element {
         for (const el of elements()) {
             // A reused pooled element still holds the end of its last hide: start from a clean element.
             motion.release(el);
-            void motion.slot(el, 'show');
+            void motion.playSlot(el, 'show');
         }
     };
 
@@ -51,7 +51,7 @@ export function MotionItem(props: MotionItemProps): JSX.Element {
         const motion = motionOf();
         if (!motion) return;
         // An element hidden by `hide` or `gf-visible` plays nothing.
-        await Promise.all(elements().filter(isShown).map((el) => motion.slot(el, 'hide')));
+        await Promise.all(elements().filter(isShown).map((el) => motion.playSlot(el, 'hide')));
     };
 
     const item = props.item;

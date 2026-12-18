@@ -53,7 +53,11 @@ export function Motion(props: MotionProps): JSX.Element {
     (local.ref as ((m: MotionRef) => void) | undefined)?.(motion);
 
     onMount(() => {
-        if (root) registerRoot(entry, root);
+        // `attr:data-gf-id` is written to the root by an effect that runs after this one: portal content
+        // finds the motion by that id (`data-gf-owner`), so register once it is there.
+        queueMicrotask(() => {
+            if (root && !entry.disposed) registerRoot(entry, root);
+        });
     });
 
     onCleanup(() => {
@@ -110,7 +114,7 @@ export function MotionShow(props: MotionShowProps): JSX.Element {
     let leaving = false;
 
     const enter = (els: HTMLElement[], motion: MotionRef) => {
-        for (const el of els) void motion.slot(el, 'create');
+        for (const el of els) void motion.playSlot(el, 'create');
     };
 
     onMount(() => {
@@ -164,7 +168,7 @@ export function MotionShow(props: MotionShowProps): JSX.Element {
         leaving = true;
         // Unmount once the exit is over, however it ended (it ran out, or was stopped or taken over by
         // another animation). Only a newer `when` (a show while leaving) keeps the children.
-        void Promise.all(visible.map((el) => motion.slot(el, 'destroy'))).then(() => {
+        void Promise.all(visible.map((el) => motion.playSlot(el, 'destroy'))).then(() => {
             if (token === run) unmount();
         });
     }, { defer: true }));

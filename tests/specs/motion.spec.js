@@ -136,12 +136,61 @@ describe('Motion', function () {
         assert.strictEqual(result.shown.display, '', 'displayed again when the field turns true');
     });
 
-    it('gf-visible with data-gf-visibility="hidden" keeps the space', async function () {
+    it('gf-shown keeps the space', async function () {
         const result = await runScenario('visible-binding');
         if (result.skipped) this.skip();
         assert.strictEqual(result.hiding.keeperVisibility, '', 'still visible while the hide plays');
         assert.strictEqual(result.hidden.keeperVisibility, 'hidden', 'visibility: hidden after the hide ends');
         assert.strictEqual(result.hidden.keeperDisplay, '', 'never display: none');
         assert.strictEqual(result.shown.keeperVisibility, '', 'visible again when the field turns true');
+    });
+
+    const between = (v) => v !== null && v !== '' && Number(v) > 0 && Number(v) < 1;
+
+    it('gf-visible still hides when its hide is interrupted', async function () {
+        const result = await runScenario('visible-interrupted');
+        if (result.skipped) this.skip();
+        assert.strictEqual(result.hiding.display, '', 'still displayed while the hide plays');
+        assert.ok(between(result.hiding.opacity), `the hide should be playing (opacity ${result.hiding.opacity})`);
+        assert.strictEqual(result.display, 'none', 'gf-visible should end with display none');
+        assert.strictEqual(result.visibility, 'hidden', 'gf-shown should end with visibility hidden');
+    });
+
+    it("gf-visible on a component instance plays the placing screen's slots", async function () {
+        const result = await runScenario('visible-instance');
+        if (result.skipped) this.skip();
+        assert.ok(between(result.midway.opacity), `the screen's fade-out should be playing (opacity ${result.midway.opacity})`);
+        assert.ok(!/translate[^)]*[1-9]/.test(result.midway.transform), `the component's own hide should not play (transform ${result.midway.transform})`);
+        assert.strictEqual(result.display, 'none');
+    });
+
+    it("Portal content finds its screen's motion through data-gf-owner", async () => {
+        const result = await runScenario('portal-owner');
+        assert.strictEqual(result.rootHasId, true, 'the root should have its id');
+        assert.strictEqual(result.found, true, "the portaled element should get the screen's motion");
+    });
+
+    it('gf-visible reverses the hide when the field turns true again', async function () {
+        const result = await runScenario('visible-reverse');
+        if (result.skipped) this.skip();
+        assert.ok(result.samples > 0, 'display should have been sampled');
+        assert.ok(result.atFlip > 0 && result.atFlip < 1, `the hide should be midway when the field turns true (opacity ${result.atFlip})`);
+        assert.strictEqual(result.everHidden, false, 'the element should never get display none');
+        assert.ok(result.end > result.atFlip, `the hide should reverse (opacity ${result.atFlip} -> ${result.end})`);
+    });
+
+    it('gf-visible works on a GFUI component through attr:', async function () {
+        const result = await runScenario('visible-gfui');
+        if (result.skipped) this.skip();
+        assert.strictEqual(result.hiding.display, '', 'still displayed while the hide plays');
+        assert.ok(between(result.hiding.opacity), `the hide slot should be playing (opacity ${result.hiding.opacity})`);
+        assert.strictEqual(result.display, 'none');
+    });
+
+    it('gf-visible without a Motion switches at once', async function () {
+        const result = await runScenario('visible-no-motion');
+        if (result.skipped) this.skip();
+        assert.strictEqual(result.before, '', 'displayed at first');
+        assert.strictEqual(result.after, 'none', 'display none at once');
     });
 });
