@@ -27,11 +27,13 @@ The boilerplate project is organized with the following structure:
 - templates
   - blank
     - template.json
+    - previews/
     - src
       - views
         - hello-world/
   - starter
     - template.json
+    - previews/
     - src
       - assets/
       - custom-components/
@@ -182,3 +184,5 @@ Your own Views go in `/src/views`, as described in [Creating a View](#creating-a
 ### Adding a template
 
 Create `/templates/${id}/template.json` with a `name` and a `description`, and put its Views in `/templates/${id}/src/views`. Custom components and assets go in `/templates/${id}/src/custom-components` and `/templates/${id}/src/assets`. Any folder in `/templates` that has a `template.json` is picked up.
+
+The Coherent Editor shows a picture of each template View when it creates a project or a screen from one. They are in `/templates/${id}/previews/${view}.png`, and `image` in `template.json` names the one for the whole template. After changing a template's Views, render them again in the Gameface Player with `npm run render-editor-previews` (it uses the Player in `GAMEFACE_PATH`, like the e2e tests).

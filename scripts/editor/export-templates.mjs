@@ -122,7 +122,7 @@ const BOILERPLATE = [
 const BOILERPLATE_EXCLUDE = ['src/recipes'];
 
 /** package.json scripts that only make sense in the GFUI repo: tests, the registry and this export. */
-const REPO_ONLY_SCRIPTS = ['run-test', 'test', 'build:test', 'dev:host', 'dev:test-view', 'gen-registry', 'export-editor-templates'];
+const REPO_ONLY_SCRIPTS = ['run-test', 'test', 'build:test', 'dev:host', 'dev:test-view', 'gen-registry', 'export-editor-templates', 'render-editor-previews'];
 
 const under = (file, dir) => file === dir || file.startsWith(`${dir}/`);
 

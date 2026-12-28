@@ -73,3 +73,9 @@ Feature: Project templates
   Scenario: The export refuses ignored folders inside the repo
     When the templates are exported to node_modules with --force
     Then the export stops with an error and node_modules is untouched
+
+  @manual
+  Scenario: Every template View has a preview the editor can show
+    When the previews are rendered with npm run render-editor-previews
+    Then templates/<id>/previews holds a PNG of each View in templates/<id>/src/views, as the Player shows it
+    And each template.json's image names one of its previews, and the export ships the previews
